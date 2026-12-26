@@ -54,7 +54,7 @@ export const ElementWheel: React.FC<{ info: CentralInfo }> = ({ info }) => {
         })}
       </svg>
       <div className="text-sm">
-        <p className="font-serif text-[1.375rem] font-bold leading-tight">{info.cucMenhRelation || 'Chưa xác định quan hệ Cục và Mệnh'}</p>
+        <p className="font-serif text-[1.375rem] font-bold leading-tight">{info.cucMenhRelation.replace(/^Bản Mệnh/, 'Bản mệnh').replace(/ Bản Mệnh$/, ' bản mệnh') || 'Chưa xác định quan hệ Cục và Mệnh'}</p>
         <p className="mt-1.5">{RELATION_NOTE[info.cucMenhRelation]}</p>
         <p className="mt-2 text-muc-phu">Bản mệnh {info.menh}, {info.cuc}. Mũi tên liền là tương sinh, nét đứt là tương khắc.</p>
       </div>

@@ -48,7 +48,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
             Sinh {birth.solar} dương lịch, {birth.lunar} âm lịch, giờ {birth.hourBranch}. {info.amDuong}, {info.age} tuổi âm vào năm {info.viewYear}.
           </p>
         </div>
-        {saveSlot}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Button onClick={onReading}>Đọc luận giải</Button>
+          {saveSlot}
+        </div>
       </header>
 
       <section aria-label="Bốn điểm chính của lá số" className="mt-8 grid grid-cols-2 border-y border-ke xl:grid-cols-4">

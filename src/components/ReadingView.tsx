@@ -231,8 +231,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
           <div className="max-w-3xl">
             <h2 className="text-[1.75rem] font-bold leading-tight">Nên đọc trước</h2>
             <ul className="mt-4 border-b border-ke">
-              {suggestions.map(({ item, why }) => (
-                <li key={item.title} className={cn('border-t border-ke', item.kind === 'holistic' && 'max-lg:hidden')}>
+              {suggestions.filter(({ item }) => item.kind !== 'holistic' || group !== 'holistic').map(({ item, why }) => (
+                <li key={item.title} className="border-t border-ke">
                   <button type="button" onClick={() => open(item, true)} className="group w-full py-4 text-left">
                     <span className="block font-serif text-[1.375rem] font-bold leading-tight group-hover:text-tim">{item.title}</span>
                     <span className="mt-1 block text-sm text-muc-phu">{why}</span>

@@ -39,7 +39,7 @@ export const PalaceCell: React.FC<PalaceCellProps> = ({ palace, role, showAnnual
       aria-pressed={role === 'selected'}
       aria-label={[`Cung ${name} tại ${branchName(palace.id)}`, palace.isThan && 'an Thân', mainStarText(palace), `đại vận ${ageRange(palace)} tuổi`, ROLE_TEXT[role]].filter(Boolean).join(', ')}
       className={cn(
-        'relative flex size-full min-w-0 flex-col items-stretch px-1.5 py-2.5 text-left transition-colors duration-150 @min-[600px]:px-2 @min-[840px]:px-2.5',
+        'relative flex size-full min-w-0 flex-col items-stretch px-1.5 pb-3.5 pt-3 text-left transition-colors duration-150 @min-[600px]:px-2 @min-[840px]:px-2.5',
         'focus-visible:z-20 focus-visible:-outline-offset-3',
         role === 'selected' && 'on-tim focus-visible:outline-white',
         (role === 'tam-hop' || role === 'xung-chieu') && 'bg-tim-nhat hover:bg-[#ecdfee]',
@@ -56,7 +56,7 @@ export const PalaceCell: React.FC<PalaceCellProps> = ({ palace, role, showAnnual
 
       <span className="mt-1 flex flex-col font-serif font-bold leading-[1.15] lining-nums [font-variant-ligatures:none] @min-[600px]:mb-1.5 @min-[600px]:mt-0.5">
         {palace.mainStars.length === 0 && (
-          <span className="text-sm font-medium text-muc-phu @min-[600px]:text-base">Vô chính diệu</span>
+          <span className="text-sm font-medium leading-[1.15] text-muc-phu @min-[600px]:text-base">Vô chính diệu</span>
         )}
         {palace.mainStars.map((star) => {
           const { name: starName, code, element } = parseStar(star);

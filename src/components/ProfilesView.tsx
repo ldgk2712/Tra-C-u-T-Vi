@@ -53,7 +53,7 @@ export const ProfilesView: React.FC<ProfilesViewProps> = ({ store, signingIn, on
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onSignOut}>Đăng xuất</Button>
-          <Button onClick={onCreate}>Lập lá số mới</Button>
+          <Button variant={store.status === 'error' ? 'secondary' : 'primary'} onClick={onCreate}>Lập lá số mới</Button>
         </div>
       </div>
       {store.items.length > 5 && (

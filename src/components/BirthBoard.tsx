@@ -29,7 +29,7 @@ function validateDate(day: string, month: string, year: string) {
 }
 
 const FieldError: React.FC<{ id: string; children?: string }> = ({ id, children }) =>
-  children ? <p id={id} className="mt-1.5 text-sm font-medium text-[#ffb3ad]">{children}</p> : null;
+  children ? <p id={id} className="relative mt-1.5 w-fit bg-dem pr-1.5 text-sm font-medium text-[#ffb3ad]">{children}</p> : null;
 
 /**
  * Form lập lá số đặt trong chính bàn 12 cung: giờ sinh chọn ở 12 ô quanh Thiên Bàn.
@@ -137,10 +137,10 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
           <FieldError id="gender-error">{errors.gender}</FieldError>
         </fieldset>
 
-        <p className="relative mt-5 text-sm md:mt-4" aria-live="polite">
+        <p className="relative mt-5 w-fit bg-dem pr-1.5 text-sm md:mt-4" aria-live="polite">
           {errors.hour ? <span id="hour-error" className="font-medium text-[#ffb3ad]">{errors.hour}</span>
             : picked ? <>Giờ sinh: <strong className="font-semibold">giờ {picked.name}</strong>, {picked.range}</>
-              : <><span className="md:hidden">Chọn giờ sinh bên dưới.</span><span className="hidden md:inline">Chọn giờ sinh ở 12 ô xung quanh.</span></>}
+              : <><span className="md:hidden">Chọn giờ sinh bên dưới. Nếu chưa chắc, hãy hỏi người thân hoặc xem giấy khai sinh.</span><span className="hidden md:inline">Chọn giờ sinh ở 12 ô xung quanh.</span></>}
         </p>
       </div>
 

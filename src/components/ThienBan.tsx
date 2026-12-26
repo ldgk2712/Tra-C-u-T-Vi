@@ -1,6 +1,6 @@
 import React from 'react';
 import type { CentralInfo } from '../data/mockData';
-import { birthSummary } from '../lib/chartView';
+import { birthSummary, titleCase } from '../lib/chartView';
 import { Rays, RelationLines } from './StarLines';
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
@@ -27,8 +27,8 @@ export const ThienBan: React.FC<{ info: CentralInfo; selectedId: string | null }
           <Fact label="Giờ sinh">{birth.hour}</Fact>
           <Fact label="Bản mệnh">{info.menh}</Fact>
           <Fact label="Cục">{info.cuc}</Fact>
-          <Fact label="Mệnh chủ">{info.menhChu}</Fact>
-          <Fact label="Thân chủ">{info.thanChu}</Fact>
+          <Fact label="Mệnh chủ">{titleCase(info.menhChu)}</Fact>
+          <Fact label="Thân chủ">{titleCase(info.thanChu)}</Fact>
           <Fact label="Âm dương">{info.amDuong}, {info.amDuongNghichLy.replace(/^Âm dương /, '')}</Fact>
           <Fact label="Năm xem">{info.viewYear} {info.viewYearCanChi}, {info.age}{'\u00a0'}tuổi</Fact>
         </dl>

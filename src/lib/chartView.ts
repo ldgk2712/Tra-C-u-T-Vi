@@ -49,7 +49,7 @@ const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão
 export const yearCanChi = (year: number) => `${CAN[year % 10]} ${CHI[year % 12]}`;
 export const yearBranchId = (year: number) => BRANCHES.find((b) => b.name === CHI[year % 12])!.id;
 
-const titleCase = (text: string) =>
+export const titleCase = (text: string) =>
   text.toLocaleLowerCase('vi').split(' ').map((w) => w.charAt(0).toLocaleUpperCase('vi') + w.slice(1)).join(' ');
 
 /** Thư viện trả về vài cách viết cũ (Tí, Tị, Kỹ, Quí, Sữu); thống nhất khi hiển thị. */
@@ -118,13 +118,19 @@ export function splitLunar(value: string) {
   return match ? { number: match[1], canChi: match[2].trim() } : { number: '', canChi: value.trim() };
 }
 
+/** "13h - 14h59" thành "13–15 giờ", cùng cách ghi với form. */
+function hourRange(text: string) {
+  const match = text.match(/^(\d+)h\d*\s*-\s*(\d+)h59$/);
+  return match ? `${match[1]}–${Number(match[2]) + 1} giờ` : text;
+}
+
 export function birthSummary(info: CentralInfo) {
   const day = splitLunar(info.lunarDayCanChi);
   const month = splitLunar(info.lunarMonthCanChi);
   return {
     solar: `${info.lunarDay}/${info.lunarMonth}/${info.birthYear}`,
     lunar: day.number && month.number ? `${day.number}/${month.number} năm ${info.birthYearCanChi}` : `Năm ${info.birthYearCanChi}`,
-    hour: info.birthHour.replace(' - ', '–'),
+    hour: hourRange(info.birthHour),
     hourBranch: formatCanChi(info.birthHourCanChi).split(' ').pop() ?? '',
   };
 }
