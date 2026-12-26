@@ -28,7 +28,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == userId && validUser(request.resource.data);
     }
 
-    // ----- aiCache: kho bài luận dùng chung. Chỉ máy chủ đọc và ghi bằng tài khoản dịch vụ,
+    // ----- aiCache (kho bài luận dùng chung), aiJobs (hàng đợi), aiSettings (cài đặt hàng đợi). Chỉ máy chủ đọc và ghi bằng tài khoản dịch vụ,
     // nên cố ý không có luật allow nào cho trình duyệt. -----
 
     // ----- horoscopes: ngày giờ sinh và bài luận, là dữ liệu riêng tư. -----

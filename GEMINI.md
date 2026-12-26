@@ -9,7 +9,7 @@ Sản phẩm lập và luận giải lá số Tử Vi bằng tiếng Việt. Đ�
 3. Không dùng dữ liệu giả. Lá số lỗi thì ném `ChartError` và báo cho người dùng.
 4. Không hiển thị điểm số, phần trăm hay dự báo không tính được từ lá số.
 5. Nội dung AI luôn gắn nhãn "Diễn giải của AI". Căn cứ phải theo dạng `[[Tên sao|Tên cung]]` để được đối chiếu.
-6. AI chỉ được gọi từ `server/`, qua `server/ai/gateway.ts`, và chỉ bằng model miễn phí. Mọi model mới phải qua `paidRisk` trong `server/ai/config.ts`. Không đưa khóa, tên hay ngày sinh dương lịch của người dùng ra ngoài.
+6. AI chỉ được gọi từ `server/`, qua `server/ai/gateway.ts`, và chỉ bằng model miễn phí. Mọi model mới phải qua `paidRisk` trong `server/ai/config.ts`. Không điều khiển ứng dụng ChatGPT, Claude, Gemini bằng cookie, token đăng nhập hay trình duyệt tự động; chỉ qua hàng đợi trong `server/queue/`. Không đưa khóa, tên hay ngày sinh dương lịch của người dùng ra ngoài.
 
 ## Ngôn ngữ thiết kế
 

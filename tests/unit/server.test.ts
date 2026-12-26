@@ -134,7 +134,9 @@ test('cửa sổ giới hạn mở lại sau khi hết giờ', () => {
 test('chỉ nhận ID token Firebase hợp lệ của đúng dự án', async () => {
   const check = (t: string) => verifyIdToken(t, PROJECT, loadKeys);
   const past = Math.floor(Date.now() / 1000) - 10;
-  assert.equal(await check(idToken()), 'u1');
+  assert.deepEqual(await check(idToken()), { uid: 'u1', email: null });
+  assert.equal((await check(idToken({ email: 'A@b.c', email_verified: true })))?.email, 'a@b.c');
+  assert.equal((await check(idToken({ email: 'a@b.c', email_verified: false })))?.email, null);
   const other = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
   for (const bad of ['', 'a.b', 'a.b.c', idToken({ aud: 'khác' }), idToken({ iss: 'x' }), idToken({ exp: past }), idToken({ sub: '' }), idToken({}, { alg: 'none' }), idToken({}, { kid: 'k2' }), idToken({}, {}, other)]) {
     assert.equal(await check(bad), null);

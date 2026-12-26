@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { GoogleAuth } from 'google-auth-library';
+import type { Documents } from './firestore';
 import type { AiPrompt } from './prompts';
 
 export interface CachedReading { text: string; model: string }
@@ -30,35 +30,15 @@ const DAY = 86_400_000;
 const TTL_DAYS = 180;
 
 /** Kho dùng chung trong Firestore, chỉ máy chủ đọc và ghi (rules chặn mọi trình duyệt). */
-export function firestoreCache({ projectId, databaseId, env, now = Date.now }: { projectId: string; databaseId: string; env: NodeJS.ProcessEnv; now?: () => number }): ReadingCache {
-  const emulator = env.FIRESTORE_EMULATOR_HOST;
-  const auth = emulator ? null : new GoogleAuth({
-    scopes: 'https://www.googleapis.com/auth/datastore',
-    // Không đặt thì dùng danh tính sẵn có của Cloud Run hoặc GOOGLE_APPLICATION_CREDENTIALS.
-    ...(env.FIREBASE_SERVICE_ACCOUNT ? { credentials: JSON.parse(env.FIREBASE_SERVICE_ACCOUNT) } : {}),
-  });
-  const base = `${emulator ? `http://${emulator}` : 'https://firestore.googleapis.com'}/v1/projects/${projectId}/databases/${databaseId}/documents/aiCache`;
-
-  async function call(key: string, init: RequestInit = {}) {
-    const token = auth ? await auth.getAccessToken() : 'owner';
-    return fetch(`${base}/${key}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(4000) });
-  }
+export function firestoreCache(docs: Documents, now: () => number = Date.now): ReadingCache {
   return {
     async get(key) {
-      const response = await call(key);
-      if (response.status === 404) return null;
-      if (!response.ok) throw new Error(`Firestore ${response.status}`);
-      const { fields } = await response.json() as { fields: Record<string, { stringValue?: string; timestampValue?: string }> };
-      if (!fields.text?.stringValue || Date.parse(fields.expireAt?.timestampValue ?? '') < now()) return null;
-      return { text: fields.text.stringValue, model: fields.model?.stringValue ?? '' };
+      const data = (await docs.get(key))?.data;
+      if (!data?.text || !(data.expireAt instanceof Date) || data.expireAt.getTime() < now()) return null;
+      return { text: String(data.text), model: String(data.model ?? '') };
     },
     async set(key, { text, model }) {
-      const stamp = (ms: number) => ({ timestampValue: new Date(ms).toISOString() });
-      const response = await call(key, {
-        method: 'PATCH',
-        body: JSON.stringify({ fields: { text: { stringValue: text }, model: { stringValue: model }, createdAt: stamp(now()), expireAt: stamp(now() + TTL_DAYS * DAY) } }),
-      });
-      if (!response.ok) throw new Error(`Firestore ${response.status}`);
+      await docs.put(key, { text, model, createdAt: new Date(now()), expireAt: new Date(now() + TTL_DAYS * DAY) });
     },
   };
 }

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createLocal, listLocal, removeLocal, saveLocalReading, updateLocal } from '../services/localProfiles';
+import { clearPendingJobs } from '../services/pendingJobs';
 import { SAMPLE, SAMPLE_ID, sameBirth, trimReadings, type Profile, type ProfileInput, type SavedReading } from '../services/profiles';
 import { useAuth } from './AuthContext';
 
@@ -76,6 +77,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(async (profile: Profile, input: ProfileInput) => {
     const clear = !sameBirth(profile, input);
+    if (clear) clearPendingJobs(profile.id);
     const next = { ...profile, ...input, readings: clear ? {} : profile.readings };
     if (profile.source === 'cloud') {
       await (await cloud()).updateCloud(profile.id, input, clear);
@@ -87,6 +89,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const remove = useCallback(async (profile: Profile) => {
+    clearPendingJobs(profile.id);
     if (profile.source === 'cloud') {
       await (await cloud()).removeCloud(profile.id);
       setRemote((list) => list.filter((p) => p.id !== profile.id));
