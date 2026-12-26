@@ -71,7 +71,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
               </select>
             </label>
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-              <input type="checkbox" checked={showAnnual} onChange={(e) => setShowAnnual(e.target.checked)} className="size-5 accent-tim" />
+              <input type="checkbox" checked={showAnnual} onChange={(e) => setShowAnnual(e.target.checked)} className="size-6 accent-tim" />
               <span>Sao lưu</span>
             </label>
             <Button variant="text" onClick={download} disabled={exporting} className="ml-auto">
