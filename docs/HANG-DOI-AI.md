@@ -74,3 +74,11 @@ Vì vậy dự án không dùng thư viện điều khiển trình duyệt, cook
 - `server/queue/queue.ts`: vòng đời yêu cầu. `clients.ts`: danh sách ứng dụng và thứ tự. `mcp.ts`: ba công cụ `next_request`, `submit_reading`, `queue_status`, dùng [SDK MCP chính thức](https://github.com/modelcontextprotocol/typescript-sdk).
 - `server/firestore.ts`: đọc ghi Firestore từ máy chủ, dùng chung với cache.
 - `src/pages/QueuePage.tsx`: trang quản lý.
+
+## Vì sao không dùng CLIProxyAPI, browser-ai-bridge, auto-chat hay LiteLLM
+
+Đã đánh giá ngày 2026-12-26.
+
+- **CLIProxyAPI, EasyCLIProxyAPI**: biến phiên đăng nhập Claude, Codex, Gemini CLI thành API. Anthropic và Google cấm phần mềm khác dùng các phiên này để phục vụ người dùng, và có thể khóa tài khoản.
+- **browser-ai-bridge, auto-chat**: tự gõ và lấy câu trả lời trên trang ChatGPT, Gemini. Điều khoản OpenAI cấm lấy nội dung tự động, và công cụ hỏng mỗi khi trang đổi giao diện.
+- **LiteLLM**: hợp lệ vì dùng khóa API, nhưng cần thêm máy chủ Python và PostgreSQL. Nên xét lại khi cần khóa ảo, ngân sách theo khách hoặc nhiều ứng dụng dùng chung.
