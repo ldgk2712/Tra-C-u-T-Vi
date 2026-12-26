@@ -140,6 +140,7 @@
   }
   .bai-doc > * + * { margin-top: 0.9em; }
   .bai-doc :is(h1, h2, h3, h4) { font-weight: 700; line-height: 1.25; margin-top: 1.7em; }
+  .bai-doc :is(h1, h2, h3, h4) { scroll-margin-top: 5.5rem; }
   .bai-doc > :first-child { margin-top: 0; }
   .bai-doc h1 { font-size: 1.75rem; }
   .bai-doc h2 { font-size: 1.5rem; }

@@ -22,6 +22,10 @@ const SUGGESTIONS = [
 
 type Message = { role: 'user' | 'model'; text: string };
 
+const Bubble: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div data-msg className="ml-10 w-fit self-end rounded-lg bg-tim px-4 py-2.5 text-[0.9375rem] text-white [overflow-wrap:anywhere]">{children}</div>
+);
+
 interface ChatPanelProps {
   chart: ChartData;
   chartKey: string;
@@ -36,6 +40,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
   const [error, setError] = useState<{ question: string; message: string } | null>(null);
   const [showAll, setShowAll] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const keyRef = useRef(chartKey);
   keyRef.current = chartKey;
@@ -46,7 +51,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     // Trên màn hình cảm ứng, không bật bàn phím khi vừa mở.
-    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus();
+    if (window.matchMedia('(pointer: fine)').matches && inputRef.current) inputRef.current.focus();
+    else closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     // Trên mobile khung chat phủ kín màn hình, nên phần phía sau không được nhận focus.
@@ -58,7 +64,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
   useEffect(() => {
     const log = logRef.current;
     if (!log || !open) return;
-    const last = log.querySelector<HTMLElement>('[data-msg]:last-of-type');
+    const last = [...log.querySelectorAll<HTMLElement>('[data-msg]')].pop();
     log.scrollTo({ top: pending || error ? log.scrollHeight : (last?.offsetTop ?? 0) - 16 });
   }, [history, pending, error, open]);
 
@@ -85,9 +91,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
   const locked = chart.centralInfo.isMock;
   const empty = history.length === 0 && !pending && !error;
   const suggestions = showAll ? SUGGESTIONS : SUGGESTIONS.slice(0, 4);
-  const Bubble: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <div data-msg className="ml-10 w-fit self-end rounded-lg bg-tim px-4 py-2.5 text-[0.9375rem] text-white [overflow-wrap:anywhere]">{children}</div>
-  );
 
   return createPortal(
     <div role="dialog" aria-label="Hỏi AI về lá số" className="truot-vao fixed inset-0 z-50 flex flex-col bg-mat md:inset-y-0 md:left-auto md:right-0 md:w-[27rem] md:border-l md:border-vien md:shadow-2xl">
@@ -96,7 +99,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
           <h2 className="text-[1.375rem] font-bold leading-tight">Hỏi về lá số</h2>
           <p className="truncate text-sm text-dem-phu">{chart.centralInfo.name}, năm xem {chart.centralInfo.viewYear}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Đóng khung hỏi AI" className="grid size-11 place-items-center rounded-[4px] hover:bg-dem-nhat"><X size={22} strokeWidth={1.75} aria-hidden="true" /></button>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Đóng khung hỏi AI" className="grid size-11 place-items-center rounded-[4px] hover:bg-dem-nhat"><X size={22} strokeWidth={1.75} aria-hidden="true" /></button>
       </div>
 
       <div ref={logRef} className="relative flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-5" role="log" tabIndex={0} aria-label="Nội dung trò chuyện" aria-live="polite">
@@ -110,7 +113,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
                 <li key={q} className="border-t border-ke"><button type="button" onClick={() => void ask(q)} className="min-h-12 w-full py-2.5 text-left text-[0.9375rem] leading-snug hover:text-tim">{q}</button></li>
               ))}
             </ul>
-            {!showAll && <Button variant="text" className="self-start" onClick={() => setShowAll(true)}>Thêm câu hỏi gợi ý</Button>}
+            {!showAll && <Button variant="text" className="-ml-2 self-start" onClick={() => setShowAll(true)}>Thêm câu hỏi gợi ý</Button>}
           </>
         ) : (
           <>

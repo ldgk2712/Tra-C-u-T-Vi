@@ -25,7 +25,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ store, onGenerate, onOpen, o
         <div className="lg:pt-6">
           <h1 className="text-[2.5rem] font-bold leading-[1.08] md:text-[3.25rem]">Lập lá số từ giờ bạn sinh ra</h1>
           <p className="mt-4 max-w-md text-muc-phu">
-            Điền ngày sinh vào Thiên Bàn, chọn một trong 12 khung giờ quanh bàn. AstroTuVi an sao vào 12 cung, chỉ ra đại vận bạn đang đi và giải thích bằng lời dễ hiểu.
+            Điền ngày sinh, rồi chọn một trong 12 khung giờ. AstroTuVi an sao vào 12 cung, chỉ ra đại vận bạn đang đi và giải thích bằng lời dễ hiểu.
           </p>
           <p className="mt-4 hidden max-w-md text-muc-phu md:block">Giờ sinh quyết định vị trí cung Mệnh. Nếu chưa chắc, hãy hỏi người thân hoặc xem giấy khai sinh trước.</p>
           <p className="mt-5 text-sm lg:mt-8">

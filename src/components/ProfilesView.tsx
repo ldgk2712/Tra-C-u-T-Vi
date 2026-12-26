@@ -45,7 +45,7 @@ export const ProfilesView: React.FC<ProfilesViewProps> = ({ store, signingIn, on
   }
 
   return (
-    <div className="khung max-w-4xl py-8 md:py-12">
+    <div className="khung pb-20 pt-8 md:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-bold leading-tight">Hồ sơ lá số</h1>
@@ -57,9 +57,9 @@ export const ProfilesView: React.FC<ProfilesViewProps> = ({ store, signingIn, on
         </div>
       </div>
       {store.items.length > 5 && (
-        <div className="relative mt-7">
+        <div className="relative mt-7 max-w-md">
           <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-muc-phu" aria-hidden="true" />
-          <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Tìm lá số theo tên" placeholder="Tìm theo tên…" className="h-11 w-full rounded-[4px] border border-vien bg-mat pl-10 pr-3 text-base" />
+          <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Tìm lá số theo tên" placeholder="Tìm theo tên…" className="h-11 w-full max-w-md rounded-[4px] border border-vien bg-mat pl-10 pr-3 text-base" />
         </div>
       )}
       <div className="mt-6"><SavedCharts store={store} filter={filter} onOpen={onOpen} onDeleted={onDeleted} /></div>

@@ -7,6 +7,8 @@ export interface ChartInput {
   gender: string;
   viewYear: string;
   id?: string;
+  /** Tài khoản sở hữu lá số; không có nghĩa là lá số của khách. */
+  uid?: string;
   isMock?: boolean;
   analyses?: CentralInfo['analyses'];
 }

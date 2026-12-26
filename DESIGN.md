@@ -33,6 +33,7 @@ Tử Vi (紫微) là "ngôi sao tím", ngự ở Tử Vi Viên giữa trời đ�
 - **Manuale** (500, 700): tiêu đề, tên chính tinh, bài luận giải. Luôn `lining-nums`, tắt ligature. Chọn sau khi so 14 font bằng chuỗi có ở, ờ, ớ, ổ: Alegreya và Fraunces đặt lệch dấu trên ơ nên bị loại.
 - **Be Vietnam Pro** (400, 500, 600): giao diện, sao phụ, số liệu.
 - Thang: 12 · 13 · 14 · 16 · 18 · 22 · 28 · 36 · 52. Nhỏ nhất 12px. Bài đọc 18px, tối đa 68 ký tự một dòng.
+- Tiêu đề màu mực. Chỉ tên của thứ **đang được chọn** (cung, đại vận, bài đọc) dùng tím.
 - Viết hoa đầu câu. Không dùng nhãn VIẾT HOA giãn chữ, không eyebrow trên tiêu đề, không tô màu một từ trong tiêu đề.
 
 ## Khoảng cách và bố cục
@@ -48,13 +49,15 @@ Tử Vi (紫微) là "ngôi sao tím", ngự ở Tử Vi Viên giữa trời đ�
 - Ba mật độ theo bề rộng của **bàn** (container query), không theo màn hình: gọn (< 600px: tên cung, chính tinh, tuổi đại vận), vừa (600–839px: sao phụ chảy dòng), đủ (≥ 840px: cát trái, hung phải).
 - Ô không bao giờ cắt sao: hàng tự cao lên.
 - Chọn một cung thì ô đó nền tím, ba cung tam hợp và xung chiếu nền tím nhạt, đường nối vẽ xuyên Thiên Bàn (liền: tam hợp, đứt: xung chiếu).
-- Sao lưu in nghiêng, tiền tố "L.". Tuần/Triệt gắn ở cạnh chung của hai cung, không đè lên chữ.
+- Sao lưu in nghiêng, tiền tố "L.". Tuần/Triệt gắn ở cạnh chung của hai cung, vắt nửa trên viền khi hai cung nằm ngang hàng.
+- **Bàn rút gọn** (`PalaceMap`): chỉ tên cung, dùng để chọn bài ở Luận giải và làm hình ở màn hình trống.
+- Trên mobile, một thanh tím dính đáy luôn cho biết cung vừa chọn và dẫn xuống phần chi tiết.
 
 ## Thành phần
 
 - **Nút**: chính (tím đặc), phụ (viền), chữ. Một màn hình chỉ có một nút chính. Nhãn nói đúng việc sẽ xảy ra: "Lập lá số", "Luận giải cung Mệnh".
 - **Điều hướng**: thanh trên từ 768px; thanh dưới 5 mục trên mobile.
-- **Trạng thái**: loading nói đang làm gì; empty nói bước tiếp theo; lỗi nói nguyên nhân và có nút thử lại.
+- **Trạng thái**: loading nói đang làm gì; empty nói bước tiếp theo; lỗi nói nguyên nhân và có nút thử lại, dùng chung `ErrorBox`.
 - **Icon**: Lucide, nét 1.75, chỉ khi giúp nhận ra hành động. Không đặt icon trang trí trên tiêu đề.
 
 ## Dữ liệu

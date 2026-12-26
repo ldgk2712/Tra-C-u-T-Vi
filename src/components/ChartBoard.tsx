@@ -17,7 +17,7 @@ const EDGES = BRANCHES.map((a, i) => {
   const style: React.CSSProperties = { gridRow: a.row, gridColumn: a.col };
   if (a.row === b.row) {
     Object.assign(style, { justifySelf: b.col > a.col ? 'end' : 'start', alignSelf: a.row === 1 ? 'start' : 'end' });
-    return { a, b, style, shift: `translate(${b.col > a.col ? '50%' : '-50%'}, ${a.row === 1 ? '-100%' : '100%'})` };
+    return { a, b, style, shift: `translate(${b.col > a.col ? '50%' : '-50%'}, ${a.row === 1 ? '-50%' : '50%'})` };
   }
   Object.assign(style, { alignSelf: b.row > a.row ? 'end' : 'start', justifySelf: 'var(--cho)' });
   return { a, b, style, shift: `translate(0, ${b.row > a.row ? '35%' : '-65%'})` };
@@ -54,7 +54,7 @@ export const ChartBoard: React.FC<ChartBoardProps> = ({ chart, selectedId, onSel
           const p2 = byId.get(b.id);
           const label = [p1?.isTuan && p2?.isTuan && 'Tuần', p1?.isTriet && p2?.isTriet && 'Triệt'].filter(Boolean).join(' · ');
           return label ? (
-            <span key={a.id} style={{ ...style, transform: shift }} className="on-dem pointer-events-none z-10 whitespace-nowrap px-1.5 text-xs font-medium leading-[1.45] @min-[600px]:px-2">
+            <span key={a.id} style={{ ...style, transform: shift }} className="on-dem pointer-events-none z-30 whitespace-nowrap px-1 text-xs font-medium leading-[1.45] @min-[600px]:px-2">
               {label}
             </span>
           ) : null;

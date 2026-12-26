@@ -24,7 +24,7 @@ const StarGroup: React.FC<{ title: string; stars: Star[] }> = ({ title, stars })
               type="button"
               aria-expanded={open === star.name}
               onClick={() => setOpen(open === star.name ? null : star.name)}
-              className={cn('-ml-1.5 min-h-9 rounded-[4px] px-1.5 text-sm decoration-1 underline-offset-4 hover:underline pointer-coarse:min-h-11', ELEMENT_TEXT[element], open === star.name && 'font-semibold underline')}
+              className={cn('-ml-1.5 min-h-8 rounded-[4px] px-1.5 text-sm decoration-1 underline-offset-4 hover:underline pointer-coarse:min-h-10', ELEMENT_TEXT[element], open === star.name && 'font-semibold underline')}
             >
               {name}{code && ` ${code}`}
             </button>
@@ -66,7 +66,7 @@ export const PalaceDetail: React.FC<PalaceDetailProps> = ({ chart, palaceId, sho
   const annual = palace.annualStars ?? [];
 
   return (
-    <section aria-labelledby="palace-title">
+    <section id="chi-tiet-cung" aria-labelledby="palace-title" className="scroll-mt-20">
       <h2 id="palace-title" className="text-4xl font-bold leading-tight text-tim">{name} tại {branchName(palace.id)}</h2>
       <p className="mt-1.5">{PALACE_MEANING[name]}</p>
       {palace.isThan && <p className="mt-2 text-sm">Cung an Thân: từ trung vận trở đi, cung này ảnh hưởng rõ hơn đến cuộc đời bạn.</p>}

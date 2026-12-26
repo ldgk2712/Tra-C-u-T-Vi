@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 
-const base = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60';
+const base = 'inline-flex min-h-11 shrink-0 whitespace-nowrap [&_svg]:shrink-0 items-center justify-center gap-2 rounded-[4px] px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60';
 
 const variants = {
   primary: 'bg-tim text-white hover:bg-tim-dam',

@@ -39,7 +39,7 @@ export const PalaceCell: React.FC<PalaceCellProps> = ({ palace, role, showAnnual
       aria-pressed={role === 'selected'}
       aria-label={[`Cung ${name} tại ${branchName(palace.id)}`, palace.isThan && 'an Thân', mainStarText(palace), `đại vận ${ageRange(palace)} tuổi`, ROLE_TEXT[role]].filter(Boolean).join(', ')}
       className={cn(
-        'relative flex size-full min-w-0 flex-col items-stretch p-1.5 pb-2 text-left transition-colors duration-150 @min-[600px]:p-2 @min-[840px]:px-2.5',
+        'relative flex size-full min-w-0 flex-col items-stretch px-1.5 py-2.5 text-left transition-colors duration-150 @min-[600px]:px-2 @min-[840px]:px-2.5',
         'focus-visible:z-20 focus-visible:-outline-offset-3',
         role === 'selected' && 'on-tim focus-visible:outline-white',
         (role === 'tam-hop' || role === 'xung-chieu') && 'bg-tim-nhat hover:bg-[#ecdfee]',
@@ -75,7 +75,7 @@ export const PalaceCell: React.FC<PalaceCellProps> = ({ palace, role, showAnnual
       </span>
 
       {/* Mật độ đủ: cát trái, hung phải */}
-      <span className="hidden justify-between gap-2 text-xs leading-[1.32] @min-[840px]:flex">
+      <span className="hidden justify-between gap-1.5 text-[13px] leading-[1.32] @min-[840px]:flex">
         <span className="flex flex-col">{left.map((s) => <Aux key={s.name} star={s} />)}</span>
         <span className="flex flex-col items-end text-right">{right.map((s) => <Aux key={s.name} star={s} />)}</span>
       </span>

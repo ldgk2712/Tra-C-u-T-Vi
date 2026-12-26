@@ -31,7 +31,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
     menh && { id: menh.id, label: 'Bạn là ai', palace: menh, note: 'Cung Mệnh nói về tính cách và tố chất.' },
     than && { id: than.id, label: 'Nửa đời sau nghiêng về', palace: than, note: `Thân an tại cung ${palaceName(than)}.` },
     decade && { id: decade.palace.id, label: 'Mười năm này', palace: decade.palace, note: `Đại vận ${ageRange(decade.palace)} tuổi, đến hết năm ${decade.fromYear + 9}.` },
-    yearPalace && { id: yearPalace.id, label: `Năm ${info.viewYear} ${info.viewYearCanChi}`, palace: yearPalace, note: 'Cung có Lưu Thái Tuế, nơi chuyện trong năm dễ lộ rõ.' },
+    yearPalace && { id: yearPalace.id, label: `Năm ${info.viewYear} ${info.viewYearCanChi}`, palace: yearPalace, note: yearPalace === menh ? 'Lưu Thái Tuế năm nay đóng ngay tại cung Mệnh, nên trùng với ô đầu.' : 'Cung có Lưu Thái Tuế, nơi chuyện trong năm dễ lộ rõ.' },
   ].filter((a) => !!a);
 
   const byStatus = Object.entries(STATUS).map(([code, label]) => ({
@@ -51,40 +51,39 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
         {saveSlot}
       </header>
 
-      <section aria-label="Bốn điểm chính của lá số" className="mt-8 grid border-y border-ke sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Bốn điểm chính của lá số" className="mt-8 grid grid-cols-2 border-y border-ke xl:grid-cols-4">
         {anchors.map((a, i) => (
           <button
             key={a.label} type="button" onClick={() => onOpenPalace(a.id)}
             className={cn(
-              'group flex flex-col items-start py-5 pr-5 text-left focus-visible:z-10',
-              i > 0 && 'border-t border-ke sm:border-t-0', i % 2 === 1 && 'sm:border-l sm:pl-5', i > 1 && 'sm:border-t xl:border-t-0', i === 2 && 'xl:border-l xl:pl-5',
+              'group flex min-w-0 flex-col items-start border-ke py-4 pr-3 text-left focus-visible:z-10 sm:py-5 sm:pr-5',
+              i % 2 === 1 && 'border-l pl-3 sm:pl-5', i > 1 && 'border-t xl:border-t-0', i === 2 && 'xl:border-l xl:pl-5',
             )}
           >
             <span className="text-sm text-muc-phu">{a.label}</span>
-            <span className="mt-1 font-serif text-[1.75rem] font-bold leading-tight group-hover:text-tim">{palaceName(a.palace)}</span>
+            <span className="mt-1 font-serif text-2xl font-bold leading-tight group-hover:text-tim sm:text-[1.75rem]">{palaceName(a.palace)}</span>
             <span className="mt-0.5 font-medium">{mainStarText(a.palace)}</span>
             <span className="mt-1.5 text-sm text-muc-phu">{a.note}</span>
           </button>
         ))}
       </section>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-14">
-        <section aria-labelledby="mini-title">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-x-14 xl:grid-rows-[auto_1fr]">
+        <section aria-labelledby="mini-title" className="xl:row-span-2">
           <div className="mb-4 flex min-h-11 items-center justify-between gap-4">
             <h2 id="mini-title" className="text-[1.75rem] font-bold leading-tight">Lá số 12 cung</h2>
             <Button variant="text" onClick={onChart}>Mở lá số đầy đủ <ArrowRight size={16} aria-hidden="true" /></Button>
           </div>
           <ChartBoard chart={chart} selectedId={menh?.id ?? null} onSelect={onOpenPalace} />
-          <p className="mt-6 text-sm text-muc-phu">Đường nối cho thấy cung Mệnh cùng hai cung tam hợp và cung đối diện. Bấm một cung để xem chi tiết.</p>
+          <p className="mt-4 text-sm text-muc-phu">Đường nối cho thấy cung Mệnh cùng hai cung tam hợp và cung đối diện. Bấm một cung để xem chi tiết.</p>
         </section>
 
-        <div className="space-y-12">
           <section aria-labelledby="element-title">
             <h2 id="element-title" className="mb-4 flex min-h-11 items-center text-[1.75rem] font-bold leading-tight">Bản mệnh và Cục</h2>
             <ElementWheel info={info} />
           </section>
 
-          <section aria-labelledby="status-title">
+          <section aria-labelledby="status-title" className="lg:col-span-2 xl:col-span-1">
             <h2 id="status-title" className="text-[1.75rem] font-bold leading-tight">14 chính tinh đang mạnh hay yếu</h2>
             <p className="mt-1.5 text-sm text-muc-phu">Miếu là sáng nhất, Hãm là tối nhất. Bấm tên sao để mở cung chứa sao đó.</p>
             <dl className="mt-3">
@@ -104,7 +103,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
               ))}
             </dl>
           </section>
-        </div>
       </div>
 
       <section className="mt-14" aria-labelledby="ruler-title">
@@ -114,16 +112,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
         </div>
         <ol className="grid grid-cols-3 gap-px border border-vien bg-vien sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12">
           {decades.map((d) => (
-            <li key={d.palace.id} aria-current={d.current ? 'step' : undefined} className={cn('min-w-0 px-2 py-2.5', d.current ? 'on-tim' : d.past ? 'bg-[#d9e1e3]' : 'bg-mat')}>
+            <li key={d.palace.id} aria-current={d.current ? 'step' : undefined} className={cn('min-w-0 px-2 py-2.5 lg:max-xl:px-1.5', d.current ? 'on-tim' : d.past ? 'bg-[#d9e1e3]' : 'bg-mat')}>
               <span className="block text-sm font-semibold tabular-nums">{ageRange(d.palace)}</span>
-              <span className={cn('block text-sm', d.current ? 'text-white' : 'text-muc-phu')}>{palaceName(d.palace)}</span>
+              <span className={cn('block text-sm lg:max-xl:text-[13px]', d.current ? 'text-white' : 'text-muc-phu')}>{palaceName(d.palace)}</span>
             </li>
           ))}
         </ol>
         {!decade && <p className="mt-2 text-sm text-muc-phu">Ở tuổi {info.age} (năm {info.viewYear}), lá số chưa bước vào đại vận đầu tiên.</p>}
       </section>
 
-      <section className="on-dem mt-14 flex flex-col gap-6 px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10">
+      <section className="on-dem mt-14 flex flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between md:px-10">
         <div className="max-w-xl">
           <h2 className="text-[1.75rem] font-bold leading-tight">Đọc lời giải cho lá số này</h2>
           <p className="mt-2 text-dem-phu">AI viết bài dựa trên đúng các sao trong 12 cung: toàn lá số, từng cung, tám chủ đề đời sống, hoặc câu hỏi riêng của bạn.</p>

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronRight, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { formatDob, hourLabel } from '../data/hours';
 import type { Horoscope, useHoroscopes } from '../hooks/useHoroscopes';
 import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
+import { ErrorBox } from './ui/ErrorBox';
 import { useToast } from './ui/Toast';
 
 interface SavedChartsProps {
@@ -13,6 +14,9 @@ interface SavedChartsProps {
   onOpen: (item: Horoscope) => void;
   onDeleted?: (id: string) => void;
 }
+
+/** Bỏ dấu để gõ "anh" vẫn tìm ra "Ánh". */
+const plain = (text: string) => text.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
 const countReadings = (a: Horoscope['analyses']) =>
   (a?.holistic ? 1 : 0) + [a?.palaces, a?.self, a?.deep].reduce((n, group) => n + Object.keys(group ?? {}).length, 0);
@@ -34,15 +38,12 @@ export const SavedCharts: React.FC<SavedChartsProps> = ({ store, limit, filter =
 
   if (status === 'error') {
     return (
-      <div className="border-t border-ke py-6">
-        <p>Không tải được danh sách lá số. Kiểm tra mạng rồi thử lại.</p>
-        <Button variant="secondary" className="mt-3" onClick={() => void reload()}>Tải lại</Button>
-      </div>
+      <ErrorBox title="Không tải được danh sách lá số" action="Tải lại" onRetry={() => void reload()}>Kiểm tra mạng rồi thử lại. Lá số đã lưu của bạn không bị mất.</ErrorBox>
     );
   }
 
-  const needle = filter.trim().toLocaleLowerCase('vi');
-  const matched = needle ? items.filter((i) => (i.name ?? '').toLocaleLowerCase('vi').includes(needle)) : items;
+  const needle = plain(filter.trim());
+  const matched = needle ? items.filter((i) => plain(i.name ?? '').includes(needle)) : items;
   const visible = limit ? matched.slice(0, limit) : matched;
 
   if (!items.length) return <p className="border-t border-ke py-6 text-muc-phu">Bạn chưa lưu lá số nào. Lá số lập khi đang đăng nhập sẽ tự lưu vào đây.</p>;
@@ -73,13 +74,11 @@ export const SavedCharts: React.FC<SavedChartsProps> = ({ store, limit, filter =
           return (
             <li key={item.id} className="flex items-stretch border-t border-ke last:border-b">
               <button type="button" onClick={() => onOpen(item)} className="group flex min-w-0 flex-1 items-center gap-4 py-3.5 pr-2 text-left">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-serif text-xl font-bold group-hover:text-tim">{name}</span>
-                  <span className="mt-0.5 block text-sm text-muc-phu">
-                    {formatDob(item.dob)}, {hourLabel(item.hour)}, {item.gender === 'Nữ giới' ? 'nữ' : 'nam'}{readings > 0 && `, ${readings} bài luận giải`}
-                  </span>
+                <span className="grid min-w-0 flex-1 gap-x-8 gap-y-0.5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9rem] lg:items-baseline">
+                  <span className="line-clamp-2 font-serif text-xl font-bold leading-snug group-hover:text-tim">{name}</span>
+                  <span className="text-sm text-muc-phu">{formatDob(item.dob)}, {hourLabel(item.hour)}, {item.gender === 'Nữ giới' ? 'nữ' : 'nam'}</span>
+                  {readings > 0 && <span className="text-sm text-muc-phu">{readings} bài luận giải</span>}
                 </span>
-                <ChevronRight size={20} strokeWidth={1.75} className="shrink-0 text-muc-phu group-hover:text-tim" aria-hidden="true" />
               </button>
               <button type="button" onClick={() => setDeleting(item)} aria-label={`Xóa lá số ${name}`} className="grid w-12 shrink-0 place-items-center text-muc-phu hover:text-loi">
                 <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />

@@ -12,8 +12,14 @@ export const Dialog: React.FC<DialogProps> = ({ title, onClose, children }) => {
 
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement as HTMLElement | null;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      // Nút mở hộp thoại có thể đã bị xóa cùng mục của nó.
+      if (opener?.isConnected) opener.focus();
+      else document.getElementById('noi-dung')?.focus({ preventScroll: true });
+    };
   }, []);
 
   return (

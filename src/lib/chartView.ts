@@ -83,6 +83,9 @@ export const ageRange = (palace: Palace) => {
   return Number.isNaN(start) ? palace.age : `${start}–${start + 9}`;
 };
 
+/** Dạng đọc thành câu: "16 đến 25". */
+export const ageText = (palace: Palace) => ageRange(palace).replace('–', ' đến ');
+
 export interface Decade {
   palace: Palace;
   start: number;
@@ -122,7 +125,7 @@ export function birthSummary(info: CentralInfo) {
     solar: `${info.lunarDay}/${info.lunarMonth}/${info.birthYear}`,
     lunar: day.number && month.number ? `${day.number}/${month.number} năm ${info.birthYearCanChi}` : `Năm ${info.birthYearCanChi}`,
     hour: info.birthHour.replace(' - ', '–'),
-    hourBranch: info.birthHourCanChi.split(' ').pop() ?? '',
+    hourBranch: formatCanChi(info.birthHourCanChi).split(' ').pop() ?? '',
   };
 }
 

@@ -16,7 +16,7 @@ export function useView() {
   const [view, setView] = useState<View>(parse);
 
   useEffect(() => {
-    const onChange = () => { setView(parse()); window.scrollTo({ top: 0 }); };
+    const onChange = () => { setView(parse()); window.scrollTo({ top: 0 }); document.getElementById('noi-dung')?.focus({ preventScroll: true }); };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

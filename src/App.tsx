@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { addDoc, collection } from 'firebase/firestore';
 import { AppShell } from './components/AppShell';
 import type { BirthForm } from './components/BirthBoard';
@@ -6,6 +6,7 @@ import { ChartView } from './components/ChartView';
 import { DecadesView } from './components/DecadesView';
 import { HomeView } from './components/HomeView';
 import { OverviewView } from './components/OverviewView';
+import { PalaceMap } from './components/PalaceMap';
 import { ProfilesView } from './components/ProfilesView';
 import type { ReadingTarget } from './components/ReadingView';
 import { Button } from './components/ui/Button';
@@ -15,7 +16,7 @@ import { useHoroscopes, type Horoscope } from './hooks/useHoroscopes';
 import { useReadings } from './hooks/useReadings';
 import { findPalace, type ChartData } from './lib/chartView';
 import { db, logOut, signInWithGoogle } from './lib/firebase';
-import { useView } from './lib/route';
+import { useView, type View } from './lib/route';
 import { clearSession, loadSession, saveSession, type ChartInput } from './lib/session';
 import { generateChart, updateChartYear } from './utils/chartGenerator';
 
@@ -46,13 +47,17 @@ function restore(): OpenChart | null {
   try { return buildChart(input); } catch { return null; }
 }
 
-const Loading = () => <div className="khung py-16"><p role="status" >Đang mở…</p></div>;
+const PAGE_TITLE: Record<View, string> = {
+  home: 'Lập lá số Tử Vi', overview: 'Tổng quan lá số', chart: 'Lá số', decades: '12 đại vận', reading: 'Luận giải', profiles: 'Hồ sơ lá số',
+};
+
+const Loading = () => <div className="khung py-16"><p role="status">Đang mở…</p></div>;
 
 function App() {
   const { user, loading: authLoading } = useAuth();
   const toast = useToast();
   const [view, navigate] = useView();
-  const [open, setOpen] = useState<OpenChart | null>(restore);
+  const [stored, setOpen] = useState<OpenChart | null>(restore);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [target, setTarget] = useState<ReadingTarget | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -60,20 +65,25 @@ function App() {
   const [signingIn, setSigningIn] = useState(false);
   const store = useHoroscopes();
 
+  // Lá số có chủ chỉ hiện khi đúng tài khoản đó đang đăng nhập.
+  const owner = stored?.input.uid;
+  const open = owner && owner !== user?.uid ? null : stored;
+  const checkingOwner = !!owner && authLoading;
   const chart = open?.data ?? null;
   const info = chart?.centralInfo;
-  const readings = useReadings(open?.key ?? '', info?.analyses, info?.docId, info?.viewYear ?? '');
+  const readings = useReadings(open?.key ?? '', info?.analyses, info?.docId, info?.viewYear ?? '', store.patchAnalyses);
 
-  // Lá số riêng tư không được ở lại trên máy sau khi đăng xuất.
-  const previousUser = useRef(user);
+  // Lá số riêng tư không được ở lại trên máy sau khi đăng xuất hoặc đổi tài khoản.
+  // Lá số lập lúc chưa đăng nhập thuộc về tài khoản đăng nhập sau đó.
   useEffect(() => {
-    if (authLoading) return;
-    if (previousUser.current && previousUser.current.uid !== user?.uid) {
+    if (authLoading || !stored) return;
+    if (owner && owner !== user?.uid) {
       setOpen(null);
       clearSession();
+    } else if (!owner && user) {
+      setOpen({ ...stored, input: { ...stored.input, uid: user.uid } });
     }
-    previousUser.current = user;
-  }, [user, authLoading]);
+  }, [stored, owner, user, authLoading]);
 
   useEffect(() => {
     if (open) saveSession({ ...open.input, viewYear: open.data.centralInfo.viewYear, id: open.data.centralInfo.docId, analyses: readings.analyses });
@@ -87,6 +97,7 @@ function App() {
       const ref = await addDoc(collection(db, 'horoscopes'), {
         uid: user.uid, name, dob, hour, gender, viewYear, createdAt: new Date().toISOString(), analyses,
       });
+      readings.attachDoc(target.key, ref.id);
       setOpen((prev) => (prev?.key === target.key
         ? { ...prev, data: { ...prev.data, centralInfo: { ...prev.data.centralInfo, docId: ref.id } } }
         : prev));
@@ -100,7 +111,7 @@ function App() {
   };
 
   const openChart = (input: ChartInput) => {
-    const next = buildChart(input);
+    const next = buildChart({ ...input, uid: user?.uid });
     if (!next) {
       toast('Không lập được lá số từ thông tin này. Kiểm tra lại ngày và giờ sinh.', 'error');
       return;
@@ -153,6 +164,16 @@ function App() {
   const openReading = (next: ReadingTarget | null) => { setTarget(next); navigate('reading'); };
   const closeChat = useCallback(() => setChatOpen(false), []);
 
+  // Chat phủ kín màn hình trên mobile, và ngoài lá số thì không còn ngữ cảnh để hỏi.
+  useEffect(() => {
+    if (view === 'home' || view === 'profiles' || window.matchMedia('(max-width: 767px)').matches) setChatOpen(false);
+  }, [view]);
+
+  useEffect(() => {
+    const title = view !== 'home' && view !== 'profiles' && info ? `${PAGE_TITLE[view]} của ${info.name}` : PAGE_TITLE[view];
+    document.title = `${title} | AstroTuVi`;
+  }, [view, info]);
+
   const activeId = useMemo(
     () => selectedId ?? (chart && findPalace(chart.palaces, 'Mệnh')?.id) ?? 'ngo',
     [selectedId, chart],
@@ -169,15 +190,20 @@ function App() {
     page = <HomeView store={store} onGenerate={(data: BirthForm) => openChart(data)} onOpen={openSaved} onSample={() => openChart(SAMPLE)} onProfiles={() => navigate('profiles')} onDeleted={onDeleted} />;
   } else if (view === 'profiles') {
     page = <ProfilesView store={store} signingIn={signingIn} onSignIn={signIn} onSignOut={signOut} onOpen={openSaved} onCreate={() => navigate('home')} onDeleted={onDeleted} />;
+  } else if (checkingOwner) {
+    page = <Loading />;
   } else if (!chart) {
     page = (
-      <div className="khung max-w-3xl py-12 md:py-20">
-        <h1 className="text-4xl font-bold leading-tight">Chưa có lá số nào đang mở</h1>
-        <p className="mt-3 text-muc-phu">Lập lá số mới từ ngày giờ sinh, hoặc mở lại lá số đã lưu trong hồ sơ.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button onClick={() => navigate('home')}>Lập lá số</Button>
-          <Button variant="secondary" onClick={() => navigate('profiles')}>Mở hồ sơ</Button>
+      <div className="khung grid gap-10 py-10 md:grid-cols-2 md:items-center md:py-16 lg:gap-16">
+        <div className="max-w-xl">
+          <h1 className="text-[2.5rem] font-bold leading-[1.08] md:text-[3.25rem]">Chưa có lá số nào đang mở</h1>
+          <p className="mt-4 text-muc-phu">Lập lá số mới từ ngày giờ sinh, hoặc mở lại lá số đã lưu trong hồ sơ.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button onClick={() => navigate('home')}>Lập lá số</Button>
+            <Button variant="secondary" onClick={() => navigate('profiles')}>Mở hồ sơ</Button>
+          </div>
         </div>
+        <PalaceMap />
       </div>
     );
   } else if (view === 'overview') {

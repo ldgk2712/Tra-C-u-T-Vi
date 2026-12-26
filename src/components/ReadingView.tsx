@@ -13,7 +13,9 @@ import { palacePayload, readingPayload } from '../lib/aiPayload';
 import { BRANCHES, palaceName, type ChartData } from '../lib/chartView';
 import { cn } from '../lib/utils';
 import { analyzeHolisticChart, analyzeTuVi, answerSelfUnderstandingCategory } from '../services/gemini';
+import { PalaceMap } from './PalaceMap';
 import { Button } from './ui/Button';
+import { ErrorBox } from './ui/ErrorBox';
 
 export interface ReadingTarget {
   kind: ReadingKind;
@@ -52,7 +54,7 @@ const Waiting: React.FC<{ title: string }> = ({ title }) => {
   return (
     <div className="mt-6">
       <p role="status">AI đang đọc các sao và viết bài “{title}”…</p>
-      <p className="mt-1 text-sm tabular-nums text-muc-phu">Đã chờ {seconds} giây. Bạn có thể chuyển sang màn hình khác, bài viết sẽ vẫn được giữ lại.</p>
+      <p className="mt-1 text-sm tabular-nums text-muc-phu">{seconds >= 3 && `Đã chờ ${seconds} giây. `}Bạn có thể chuyển sang màn hình khác, bài viết sẽ vẫn được giữ lại.</p>
       <div className="dong-cho mt-8 max-w-[68ch] space-y-3" aria-hidden="true">
         {[92, 100, 84, 96, 60].map((w) => <div key={w} className="h-4 bg-ke/60" style={{ width: `${w}%` }} />)}
       </div>
@@ -68,6 +70,10 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
 
   const items = useMemo<Item[]>(() => {
     const payload = () => readingPayload(palaces);
+    const topics = getSelfTopics(info.viewYear);
+    // Bài tiểu vận đang đọc vẫn ở lại sau khi đổi sang năm xem khác.
+    const otherYear = target?.kind === 'self' && !topics.some((t) => t.id === target.key) ? target.key.match(/^tieu-van-(\d+)$/)?.[1] : undefined;
+    if (otherYear) topics.push(...getSelfTopics(otherYear).filter((t) => t.id === target?.key));
     return [
       {
         kind: 'holistic', key: '', title: 'Luận giải toàn lá số',
@@ -80,7 +86,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
         const { name, stars } = palacePayload(palace);
         return [{ kind: 'palaces' as const, key: id, title: `Cung ${palaceName(palace)}`, covers: PALACE_MEANING[palaceName(palace)], request: () => analyzeTuVi(name, stars, payload(), info) }];
       }),
-      ...getSelfTopics(info.viewYear).map((t) => ({
+      ...topics.map((t) => ({
         kind: 'self' as const, key: t.id, title: t.label, covers: t.qs.join(', '),
         request: () => answerSelfUnderstandingCategory(payload(), t.name, t.qs, info),
       })),
@@ -89,11 +95,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
         request: () => answerSelfUnderstandingCategory(payload(), c.title, [q], info),
       }))),
     ];
-  }, [palaces, info]);
+  }, [palaces, info, target]);
 
-  const order = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ'];
   const listed = items.filter((i) => i.kind === group);
-  if (group === 'palaces') listed.sort((a, b) => order.indexOf(a.title.slice(5)) - order.indexOf(b.title.slice(5)));
 
   const active = target ? items.find((i) => i.kind === target.kind && i.key === target.key) : undefined;
   const text = active && readings.text(active.kind, active.key);
@@ -116,6 +120,16 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
     window.scrollTo({ top: 0 });
     requestAnimationFrame(() => articleRef.current?.focus({ preventScroll: true }));
   };
+
+  // Mục lục lấy từ tiêu đề Markdown, theo đúng thứ tự hiện trong bài.
+  const headings = (text ?? '').match(/^#{1,4} .+$/gm)?.map((h) => h.replace(/^#+\s*/, '').replace(/[*_`]/g, '')) ?? [];
+  const jumpTo = (index: number) => articleRef.current?.querySelectorAll('.bai-doc :is(h1, h2, h3, h4)')[index]?.scrollIntoView();
+
+  const suggestions = [
+    { item: items[0], why: 'Bức tranh chung: cách cục, điểm mạnh, khuyết điểm. Nên đọc trước.' },
+    { item: items.find((i) => i.title === 'Cung Mệnh'), why: 'Tính cách và tố chất của riêng bạn.' },
+    { item: items.find((i) => i.key === 'xu-huong-dai-van'), why: 'Bạn đang ở chặng nào và mười năm tới ra sao.' },
+  ].flatMap(({ item, why }) => (item ? [{ item, why }] : []));
 
   if (info.isMock) {
     return (
@@ -158,13 +172,25 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
         <div className="mt-4 divide-y divide-ke border-y border-ke">
           {group === 'holistic' && listed.map((item) => (
             <div key="h" className="py-4">
-              <p className="text-sm text-muc-phu">{item.covers}</p>
+              {!text && <p className="text-sm text-muc-phu">{item.covers}</p>}
+              {text && <p className="text-sm">Đang đọc bài toàn lá số.</p>}
               {!(active?.kind === 'holistic' && text) && <Button className="mt-4 w-full" disabled={readings.status('holistic') === 'loading'} onClick={() => open(item, true)}>
                 {readings.status('holistic') === 'loading' ? 'Đang viết…' : readings.text('holistic') ? 'Đọc bài đã có' : 'Luận giải toàn lá số'}
               </Button>}
             </div>
           ))}
-          {(group === 'palaces' || group === 'self') && listed.map((item) => <React.Fragment key={item.key}>{renderRow(item)}</React.Fragment>)}
+          {group === 'palaces' && (
+            <div className="py-4">
+              <PalaceMap
+                palaces={palaces}
+                selectedId={active?.kind === 'palaces' ? active.key : null}
+                onSelect={(id) => { const item = listed.find((i) => i.key === id); if (item) open(item, true); }}
+                noteOf={(id) => (readings.status('palaces', id) === 'loading' ? 'loading' : readings.text('palaces', id) ? 'done' : undefined)}
+              />
+              <p className="mt-3 text-sm text-muc-phu">Bấm một cung để AI viết bài. Bài có sẵn thì mở ra ngay.</p>
+            </div>
+          )}
+          {group === 'self' && listed.map((item) => <React.Fragment key={item.key}>{renderRow(item)}</React.Fragment>)}
           {group === 'deep' && deepAnalysisCategories.map((c) => {
             const expanded = openCategory === c.id;
             return (
@@ -178,13 +204,42 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
             );
           })}
         </div>
+
+        {active && status !== 'loading' && headings.length > 2 && (
+          <nav aria-label="Mục trong bài" className="sticky top-20 mt-8 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto lg:block">
+            <p className="text-sm font-semibold">Trong bài này</p>
+            <ul className="mt-1">
+              {headings.map((h, i) => (
+                <li key={`${i}-${h}`}><button type="button" onClick={() => jumpTo(i)} className="min-h-9 w-full py-1.5 text-left text-sm leading-snug text-muc-phu hover:text-tim">{h}</button></li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
 
       <article ref={articleRef} tabIndex={-1} aria-label={active?.title ?? 'Bài luận giải'} className={cn('min-w-0 outline-none lg:block lg:border-l lg:border-ke lg:pl-14', !active && 'hidden')}>
         {!active && (
-          <div className="max-w-xl">
-            <h2 className="text-[1.75rem] font-bold leading-tight">Chọn một bài để bắt đầu</h2>
-            <p className="mt-2 text-muc-phu">Nếu đọc lần đầu, hãy bắt đầu với “Toàn lá số” để nắm bức tranh chung, rồi đi vào cung hoặc chủ đề bạn quan tâm.</p>
+          <div className="max-w-3xl">
+            <h2 className="text-[1.75rem] font-bold leading-tight">Ba bài nên đọc trước</h2>
+            <ul className="mt-4 border-b border-ke">
+              {suggestions.map(({ item, why }) => (
+                <li key={item.title} className="border-t border-ke">
+                  <button type="button" onClick={() => open(item, true)} className="group w-full py-4 text-left">
+                    <span className="block font-serif text-[1.375rem] font-bold leading-tight group-hover:text-tim">{item.title}</span>
+                    <span className="mt-1 block text-sm text-muc-phu">{why}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {group !== 'palaces' && (
+              <>
+                <h2 className="mt-12 text-[1.75rem] font-bold leading-tight">Hoặc chọn một cung</h2>
+                <PalaceMap
+                  className="mt-4" showStars palaces={palaces} onSelect={(id) => { const item = items.find((i) => i.kind === 'palaces' && i.key === id); if (item) open(item, true); }}
+                  noteOf={(id) => (readings.status('palaces', id) === 'loading' ? 'loading' : readings.text('palaces', id) ? 'done' : undefined)}
+                />
+              </>
+            )}
           </div>
         )}
         {active && (
@@ -196,10 +251,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
             {status === 'loading' && <Waiting title={active.title} />}
 
             {typeof status === 'object' && (
-              <div role="alert" className="mt-6 max-w-xl border border-loi bg-mat p-5">
-                <p className="font-semibold text-loi">Chưa viết được bài này</p>
-                <p className="mt-1 text-sm">{status.error}</p>
-                <Button className="mt-4" onClick={() => void readings.run(active.kind, active.key, active.request)}>Thử lại</Button>
+              <div className="mt-6">
+                <ErrorBox title="Chưa viết được bài này" action="Thử lại" onRetry={() => void readings.run(active.kind, active.key, active.request)}>{status.error}</ErrorBox>
               </div>
             )}
 

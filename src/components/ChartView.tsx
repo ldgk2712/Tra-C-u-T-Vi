@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download } from 'lucide-react';
-import { ELEMENT_NAME, ELEMENT_TEXT, STATUS, yearCanChi, type ChartData } from '../lib/chartView';
+import { ELEMENT_NAME, ELEMENT_TEXT, mainStarText, palaceName, STATUS, yearCanChi, type ChartData } from '../lib/chartView';
 import type { Element } from '../data/mockData';
 import { cn } from '../lib/utils';
 import { ChartBoard } from './ChartBoard';
@@ -31,6 +31,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
   if (!years.includes(viewYear)) years.push(viewYear);
   years.sort((a, b) => a - b);
 
+  const selected = palaces.find((p) => p.id === selectedId);
   const hasAnnual = palaces.some((p) => p.annualStars?.length);
 
   // Luôn xuất bản đầy đủ rộng 1200px, kể cả khi đang xem trên điện thoại.
@@ -79,7 +80,18 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
 
           <ChartBoard chart={chart} selectedId={selectedId} onSelect={onSelect} showAnnualStars={showAnnual} />
 
-          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muc-phu">
+          {/* Trên mobile, phần chi tiết nằm dưới bàn: thanh này đổi ngay theo cung vừa chạm. */}
+          {selected && (
+            <div className="on-tim sticky bottom-[calc(4.0625rem+env(safe-area-inset-bottom))] z-20 mt-4 flex items-center gap-3 py-2 pl-4 pr-2 md:bottom-0 lg:hidden">
+              <p className="min-w-0 flex-1 text-sm leading-snug" aria-live="polite">
+                <span className="block font-serif text-lg font-bold leading-tight">{palaceName(selected)}</span>
+                <span className="block text-muc-phu">{mainStarText(selected)}</span>
+              </p>
+              <Button variant="light" className="px-4" onClick={() => document.getElementById('chi-tiet-cung')?.scrollIntoView()}>Xem chi tiết</Button>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muc-phu">
             <p>
               Màu sao theo hành:{' '}
               {(Object.keys(ELEMENT_NAME) as Element[]).map((e, i) => <React.Fragment key={e}>{i > 0 && ', '}<span className={cn('font-semibold', ELEMENT_TEXT[e])}>{ELEMENT_NAME[e]}</span></React.Fragment>)}
@@ -96,7 +108,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
         <div aria-hidden="true" inert className="fixed left-[-9999px] top-0">
           <div ref={exportRef} className="w-[1200px] bg-nen px-6 pb-6 pt-8">
             <ChartBoard chart={chart} selectedId={null} onSelect={() => {}} showAnnualStars={showAnnual} />
-            <p className="mt-8 text-sm text-muc-phu">AstroTuVi, lá số xem năm {info.viewYear}</p>
+            <p className="mt-5 text-sm text-muc-phu">AstroTuVi, lá số xem năm {info.viewYear}</p>
           </div>
         </div>,
         document.body,
