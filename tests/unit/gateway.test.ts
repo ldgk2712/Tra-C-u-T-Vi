@@ -124,7 +124,7 @@ test('cấu hình: đổi thứ tự bằng biến môi trường, tuyến trả
   const env = { GEMINI_API_KEY: 'k', GROQ_API_KEY: 'k', OPENROUTER_API_KEY: 'k', OLLAMA_BASE_URL: 'http://x', OLLAMA_MODEL: 'qwen3.8:27b', AI_FREE_ACCOUNTS: 'gemini,groq' };
   const names = (r: Route[]) => r.map(routeId);
   const all = readConfig(env);
-  assert.equal(names(all.routes.reading)[0], 'gemini:gemini-3.8-flash');
+  assert.equal(names(all.routes.reading)[0], 'gemini:gemini-3-flash-preview');
   assert.equal(names(all.routes.chat)[0], 'groq:qwen/qwen3.8-27b');
   assert.ok(names(all.routes.reading).includes('ollama:qwen3.8:27b'));
   assert.deepEqual(all.warnings, []);
@@ -194,7 +194,7 @@ test('Gemini: đọc luồng và thời gian chờ khi hết lượt', async () 
     : { headers: { 'content-type': 'text/event-stream' }, body: `data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: GOOD }] }, finishReason: 'STOP' }] })}\r\n\r\n` }));
   const out = await serve({ GEMINI_API_KEY: 'k', GEMINI_BASE_URL: gemini.url });
   assert.deepEqual([out.text, out.model], [GOOD, 'gemini-3.6-flash']);
-  assert.match(gemini.seen[0].url, /gemini-3\.8-flash:streamGenerateContent/);
+  assert.match(gemini.seen[0].url, /gemini-3-flash-preview:streamGenerateContent/);
 });
 
 // ----- Chất lượng, ẩn danh, cache -----

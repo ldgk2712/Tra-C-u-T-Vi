@@ -12,15 +12,15 @@ const FREE_MODELS: Record<'gemini' | 'groq', string[]> = {
   groq: ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
 };
 
-/** Bài luận chỉ gửi dữ kiện lá số, nên ưu tiên model viết tiếng Việt tốt. */
+/** Bài luận chỉ gửi dữ kiện lá số, nên xếp theo điểm đo và độ sẵn sàng (docs/AI-GATEWAY.md, mục Kết quả đo). */
 const DEFAULT_READING = [
-  'gemini:gemini-3.8-flash', 'gemini:gemini-3.6-flash', 'openrouter:google/gemma-4-31b-it:free',
-  'groq:qwen/qwen3.8-27b', 'groq:openai/gpt-oss-120b', 'gemini:gemini-3.5-flash-lite', 'ollama',
+  'gemini:gemini-3-flash-preview', 'gemini:gemini-3.6-flash', 'gemini:gemini-3.5-flash-lite',
+  'openrouter:google/gemma-4-31b-it:free', 'groq:qwen/qwen3.8-27b', 'gemini:gemini-3.8-flash', 'groq:openai/gpt-oss-120b', 'ollama',
 ];
 /** Hỏi đáp có chữ người dùng tự gõ, nên ưu tiên nơi không dùng dữ liệu để huấn luyện. */
 const DEFAULT_CHAT = [
   'groq:qwen/qwen3.8-27b', 'groq:openai/gpt-oss-120b', 'ollama', 'openrouter:google/gemma-4-31b-it:free',
-  'gemini:gemini-3.5-flash-lite', 'gemini:gemini-3.8-flash', 'gemini:gemini-3.6-flash',
+  'gemini:gemini-3.5-flash-lite', 'gemini:gemini-3-flash-preview', 'gemini:gemini-3.6-flash', 'gemini:gemini-3.8-flash',
 ];
 /** Gói miễn phí của Gemini cho phép Google dùng nội dung để cải thiện sản phẩm. */
 const MAY_TRAIN = new Set<ProviderId>(['gemini']);

@@ -14,15 +14,34 @@ Khi khởi động, máy chủ in thứ tự đang dùng và lý do từng model
 
 | Việc | Thứ tự | Lý do |
 |---|---|---|
-| Bài luận | Gemini 3.8 Flash, Gemini 3.6 Flash, Gemma 4 31B (OpenRouter), Qwen3.8 27B (Groq), GPT-OSS 120B (Groq), Gemini 3.5 Flash-Lite, Ollama | Chỉ gửi dữ kiện lá số, nên ưu tiên khả năng viết |
-| Hỏi đáp | Qwen3.8 27B (Groq), GPT-OSS 120B (Groq), Ollama, Gemma 4 31B, Gemini 3.5 Flash-Lite, Gemini 3.8 Flash, Gemini 3.6 Flash | Có chữ người dùng tự gõ, nên ưu tiên nơi không huấn luyện trên dữ liệu |
+| Bài luận | Gemini 3 Flash Preview, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemma 4 31B (OpenRouter), Qwen3.8 27B (Groq), Gemini 3.8 Flash, GPT-OSS 120B (Groq), Ollama | Chỉ gửi dữ kiện lá số, nên xếp theo điểm đo và độ sẵn sàng |
+| Hỏi đáp | Qwen3.8 27B (Groq), GPT-OSS 120B (Groq), Ollama, Gemma 4 31B, Gemini 3.5 Flash-Lite, 3 Flash Preview, 3.6 Flash, 3.8 Flash | Có chữ người dùng tự gõ, nên ưu tiên nơi không huấn luyện trên dữ liệu, dù điểm viết thấp hơn |
 
-Thứ tự này là **ước lượng ban đầu**, chưa phải kết quả đo. Các nguồn công khai có điểm tiếng Việt của Gemini 3.8 Flash ([dịch thuật, 92,87 điểm MQM](https://lingo.dev/en/benchmarks/llm-translation-edition-1)), nhưng không có điểm so sánh được cho Gemma, Qwen 27B hay GPT-OSS. Chạy benchmark bên dưới rồi đổi `AI_ROUTES` theo kết quả.
+Gemma chưa được đo, nên vị trí của nó là ước lượng. Đổi thứ tự bằng biến môi trường:
 
 ```bash
 AI_ROUTES=groq:qwen/qwen3.8-27b,gemini:gemini-3.8-flash
 AI_CHAT_ROUTES=ollama:qwen3.8:27b,groq:qwen/qwen3.8-27b
 ```
+
+## Kết quả đo ngày 26/12/2026
+
+Đo bằng khóa miễn phí thật, một buổi tối, trên 3 lá số và 2 loại bài, mỗi bài viết 2 lần.
+
+| Model | Tổng | Tiếng Việt | Khớp dữ liệu | Nhất quán | Tốc độ | Cả bài | Số bài | Lượt dịch vụ lỗi |
+|---|---|---|---|---|---|---|---|---|
+| Gemini 3 Flash Preview | **87** | 91 | 99 | 52 | 82 | 11,5 giây | 12 | 0/12 |
+| Gemini 3.6 Flash | 84 | 89 | 99 | 68 | 53 | 25,1 giây | 7 | 11/19 |
+| Gemini 3.5 Flash-Lite | 82 | 72 | 96 | 56 | 100 | 3,5 giây | 12 | 0/12 |
+| Qwen3.8 27B (Groq) | 74 | 85 | 71 | 28 | 100 | 3,3 giây | 9 | 0/32 |
+| GPT-OSS 120B (Groq) | 73 | 81 | 69 | 34 | 100 | 3,2 giây | 12 | 0/25 |
+| Gemini 3.8 Flash | chưa có | | | | | | 0 | 17/17 |
+
+- Mẫu nhỏ, nên chênh lệch vài điểm không có ý nghĩa. Khoảng cách giữa nhóm Gemini và nhóm Groq về khớp dữ liệu thì rõ.
+- Điểm Tiếng Việt do Gemini 3.1 Flash-Lite và GPT-OSS 20B chấm. Hai model này cùng họ với một số model được đo, nên có thể thiên vị.
+- Gemini 3.8 Flash và 3.6 Flash bị Google báo quá tải (503) hoặc không phản hồi. Vào giờ khác có thể khác.
+- Groq giới hạn Qwen ở **1.000 token đầu ra mỗi phút** trên khóa này, nên một tổng luận có thể dùng hết lượt của vài phút. 23/32 lượt gọi Qwen bị báo hết lượt.
+- "Khớp dữ liệu" trừ điểm cả khi model đặt tên cung hay tên Cục vào chỗ tên sao. Nó không bắt được mọi câu diễn giải sai.
 
 ## Khi nào chuyển nơi khác
 
@@ -81,19 +100,19 @@ Nút "Tạo lại" bỏ qua cache và ghi đè bài mới.
 ## Benchmark
 
 ```bash
-npm run benchmark:ai -- --judges gemini:gemini-3.8-flash,groq:openai/gpt-oss-120b
+npm run benchmark:ai -- --judges gemini:gemini-3.1-flash-lite,groq:openai/gpt-oss-20b
 ```
 
-Đo mọi model trong `AI_ROUTES` trên 3 lá số (thường, Vô Chính Diệu, Mệnh có Tuần), 2 loại bài, mỗi bài 2 lần: 12 lượt cho mỗi model. Lượt của giám khảo tính thêm vào hạn mức.
+Đo mọi model trong `AI_ROUTES` trên 3 lá số (thường, Vô Chính Diệu, Mệnh có Tuần), 2 loại bài, mỗi bài 2 lần: 12 lượt cho mỗi model. Giám khảo chỉ chấm lần viết đầu. Lượt của giám khảo tính thêm vào hạn mức.
 
 | Tiêu chí | Trọng số | Cách đo |
 |---|---|---|
 | Tiếng Việt | 35% | Model giám khảo chấm tự nhiên, rõ ràng, cụ thể, giọng điệu. Không model nào chấm bài của mình |
-| Khớp dữ liệu | 35% | Từng căn cứ và câu kể "sao ở cung" được đối chiếu với lá số bằng code |
+| Khớp dữ liệu | 35% | Từng căn cứ, câu kể "sao ở cung", độ sáng và cung Thân được đối chiếu với lá số bằng code |
 | Nhất quán | 15% | Mức trùng nhau của các căn cứ giữa hai lần viết |
 | Tốc độ | 15% | Thời gian ra chữ đầu và tốc độ viết |
 
-Kết quả nằm trong `benchmark-results/`: `report.md`, `results.json` và `blind-review.md` (bài đã giấu tên model để bạn tự chấm; đáp án ở `blind-key.json`). Không có giám khảo thì cột Tiếng Việt và Tổng ghi "chưa có".
+Mỗi bài được lưu ngay vào `samples.json`, nên hết lượt giữa chừng thì chạy lại cùng lệnh để làm tiếp. Kết quả nằm trong `benchmark-results/`: `report.md`, `results.json` và `blind-review.md` (bài đã giấu tên model để bạn tự chấm; đáp án ở `blind-key.json`). Không có giám khảo thì cột Tiếng Việt và Tổng ghi "chưa có".
 
 Điểm của model giám khảo chỉ là tham khảo. Với văn phong, người đọc bản `blind-review.md` đáng tin hơn.
 

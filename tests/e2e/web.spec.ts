@@ -113,7 +113,7 @@ test('luận giải dùng lá số thật, đánh dấu căn cứ sai và lưu v
   await page.getByRole('button', { name: 'Tạo bài luận' }).click();
   await expect(page.getByRole('button', { name: 'Tạo lại' })).toBeVisible();
   await expect(page.getByText('Diễn giải của AI')).toBeVisible();
-  await expect(page.getByText(/Tạo ngày .* bằng gemini-3\.8-flash/)).toBeVisible();
+  await expect(page.getByText(/Tạo ngày .* bằng gemini-3-flash-preview/)).toBeVisible();
   await expect(page.getByText('1 trên 2 căn cứ khớp với lá số.')).toBeVisible();
   await expect(page.locator('.cite-bad')).toContainText('Sao Không Có');
   await page.reload();
