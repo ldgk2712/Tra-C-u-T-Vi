@@ -46,7 +46,8 @@ export interface AiPrompt { system: string; messages: AiMessage[] }
 
 export const readingPrompt = (chart: Chart, kind: ReadingKind, reading: ResolvedReading): AiPrompt => ({
   system: system(chart),
-  messages: [{ role: 'user', text: TASKS[kind](reading) }],
+  // Nhắc lại ở cuối: một số model bỏ qua quy tắc 2 khi nó chỉ nằm trong phần hệ thống.
+  messages: [{ role: 'user', text: `${TASKS[kind](reading)}\n\nNhớ quy tắc 2: mỗi phần phải có căn cứ dạng [[Tên sao|Tên cung]] ngay sau nhận định, ví dụ [[Thiên Cơ|Mệnh]].` }],
 });
 
 export const chatPrompt = (chart: Chart, messages: AiMessage[]): AiPrompt => ({

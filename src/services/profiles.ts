@@ -1,7 +1,7 @@
 import { DEEP_TOPICS, readingKey } from '../core/readings';
 import type { BirthInput, Gender, HourKey } from '../core/types';
 
-export interface SavedReading { text: string; at: string; legacy?: boolean }
+export interface SavedReading { text: string; at: string; model?: string; legacy?: boolean }
 
 export interface Profile {
   id: string;

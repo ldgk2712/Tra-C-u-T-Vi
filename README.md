@@ -3,7 +3,7 @@
 Lập lá số Tử Vi từ ngày giờ sinh, xem 12 cung, Đại Vận và sao lưu từng năm, rồi đọc luận giải do AI viết trên đúng lá số đó.
 
 - **Phần tính toán** (`src/core`) an sao theo quy tắc cố định, không có AI.
-- **Phần luận giải** do Gemini viết ở máy chủ. Mỗi căn cứ `[[sao|cung]]` được đối chiếu lại với lá số; căn cứ sai bị gạch.
+- **Phần luận giải** do AI viết, gọi từ máy chủ qua một gateway chỉ dùng model miễn phí (Gemini, Groq, OpenRouter, Ollama) và tự chuyển nơi khác khi một nơi hết lượt. Xem [docs/AI-GATEWAY.md](docs/AI-GATEWAY.md). Có thể thay bằng hàng đợi để chủ trang viết bằng ứng dụng Claude, ChatGPT hay Gemini của mình, xem [docs/HANG-DOI-AI.md](docs/HANG-DOI-AI.md). Mỗi căn cứ `[[sao|cung]]` được đối chiếu lại với lá số; căn cứ sai bị gạch.
 
 ## Chạy trên máy
 
@@ -11,11 +11,11 @@ Cần Node.js 22 trở lên.
 
 ```bash
 npm install
-cp .env.example .env.local   # điền GEMINI_API_KEY
+cp .env.example .env.local   # điền ít nhất một khóa AI
 npm run dev                  # http://localhost:3000
 ```
 
-Không có `GEMINI_API_KEY` thì mọi phần khác vẫn chạy; riêng luận giải và hỏi đáp báo là chưa bật.
+Không có khóa AI nào thì mọi phần khác vẫn chạy; riêng luận giải và hỏi đáp báo là chưa bật.
 
 ## Chạy production
 
@@ -29,8 +29,16 @@ npm start
 
 | Biến môi trường | Mặc định | Ý nghĩa |
 |---|---|---|
-| `GEMINI_API_KEY` | trống | Khóa Gemini, chỉ máy chủ đọc |
-| `GEMINI_MODEL` | `gemini-3.6-flash` | Mô hình dùng để luận giải |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | trống | Khóa AI, chỉ máy chủ đọc. Cần ít nhất một |
+| `AI_FREE_ACCOUNTS` | trống | **Bắt buộc với Gemini và Groq.** Xác nhận tài khoản không bật thanh toán, ví dụ `gemini,groq` |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | trống | Dùng model chạy trên máy của bạn |
+| `AI_ROUTES`, `AI_CHAT_ROUTES` | xem docs | Thứ tự ưu tiên, dạng `nhà-cung-cấp:model,…` |
+| `AI_EXTRA_FREE_MODELS` | trống | Thêm model miễn phí mới của Gemini hoặc Groq |
+| `AI_CHAT_PRIVATE_ONLY` | tắt | `1`: hỏi đáp không bao giờ dùng nơi có thể lấy dữ liệu để huấn luyện |
+| `AI_CACHE` | bộ nhớ | `firestore`: lưu bài luận dùng chung và hàng đợi trong Firebase |
+| `OPERATOR_EMAILS` | trống | Email Google được vào `/quan-ly`. Có giá trị thì bài luận đi qua hàng đợi |
+| `MCP_SECRET` | trống | Chuỗi ngẫu nhiên từ 32 ký tự, bật kết nối cho ứng dụng Claude và ChatGPT |
+| `FIREBASE_SERVICE_ACCOUNT` | trống | JSON tài khoản dịch vụ cho cache. Trên Cloud Run không cần |
 | `AI_GUEST_PER_HOUR` | `12` | Lượt AI mỗi giờ cho một địa chỉ IP chưa đăng nhập |
 | `AI_MEMBER_PER_HOUR` | `60` | Lượt AI mỗi giờ cho một tài khoản |
 | `AI_TOTAL_PER_DAY` | `2000` | Trần lượt AI mỗi ngày của cả máy chủ |
@@ -50,7 +58,8 @@ Cấu hình web nằm ở `firebase-applet-config.json` (đây là thông tin c�
 | Lệnh | Kiểm tra |
 |---|---|
 | `npm run typecheck` | Kiểu dữ liệu |
-| `npm test` | An sao (264 lá số chụp từ bản cũ), API, giới hạn lượt, xác thực |
+| `npm test` | An sao (264 lá số chụp từ bản cũ), API, gateway AI, giới hạn lượt, xác thực |
+| `npm run benchmark:ai` | Chất lượng model miễn phí (cần khóa API thật) |
 | `npm run test:rules` | Firestore rules trên emulator (cần Java 11+) |
 | `npm run test:e2e` | Các luồng chính trong trình duyệt, trên bản build production |
 | `npm run test:account` | Đăng nhập và đồng bộ hồ sơ trên emulator (cần Java 11+) |
@@ -64,6 +73,8 @@ src/core/        Bộ máy an sao và phân tích, không phụ thuộc giao di�
 src/services/    Hồ sơ (trình duyệt hoặc Firestore), gọi API luận giải
 src/components/  Giao diện theo từng phần: home, overview, chart, reading, ui
 src/pages/       Các trang
-server/          API Gemini, xác thực, giới hạn lượt, phục vụ bản build
+server/queue/    Hàng đợi luận giải và kết nối MCP
+server/ai/       Gateway nhiều nhà cung cấp AI
+server/          API, xác thực, giới hạn lượt, phục vụ bản build
 docs/            Quy tắc Tử Vi đang dùng và các điểm cần xác minh
 ```

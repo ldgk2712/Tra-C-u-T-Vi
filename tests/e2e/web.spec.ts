@@ -113,6 +113,7 @@ test('luận giải dùng lá số thật, đánh dấu căn cứ sai và lưu v
   await page.getByRole('button', { name: 'Tạo bài luận' }).click();
   await expect(page.getByRole('button', { name: 'Tạo lại' })).toBeVisible();
   await expect(page.getByText('Diễn giải của AI')).toBeVisible();
+  await expect(page.getByText(/Tạo ngày .* bằng gemini-3-flash-preview/)).toBeVisible();
   await expect(page.getByText('1 trên 2 căn cứ khớp với lá số.')).toBeVisible();
   await expect(page.locator('.cite-bad')).toContainText('Sao Không Có');
   await page.reload();
@@ -134,12 +135,27 @@ test('hỏi đáp: gửi câu hỏi, lỗi dịch vụ và hỏi lại', async (
   await page.goto('/la-so/mau/hoi-dap');
   await page.getByRole('button', { name: 'Điểm mù lớn nhất của tôi là gì?' }).click();
   await expect(page.getByRole('log')).toContainText('Trao đổi với người bạn tin cậy');
-  await page.getByLabel('Câu hỏi của bạn').fill('LOI-429');
+  await page.getByLabel('Câu hỏi của bạn').fill('LOI-AI');
   await page.getByLabel('Câu hỏi của bạn').press('Enter');
-  await expect(page.getByRole('alert')).toContainText('Dịch vụ AI đang quá tải');
+  await expect(page.getByRole('alert')).toContainText('Các dịch vụ AI miễn phí đang hết lượt hoặc gián đoạn');
   await expect(page.getByRole('button', { name: 'Hỏi lại' })).toBeVisible();
   await page.getByRole('button', { name: 'Bắt đầu lại' }).click();
   await expect(page.getByRole('button', { name: 'Điểm mù lớn nhất của tôi là gì?' })).toBeVisible();
+});
+
+test('mọi dịch vụ AI đều hỏng: vẫn lập và xem lá số bình thường, không cần gọi máy chủ', async ({ page }) => {
+  const calls: string[] = [];
+  await page.route('**/api/**', (r) => { calls.push(r.request().url()); return r.abort(); });
+  await createProfile(page, 'Không cần AI');
+  await expect(page.getByText('Cung Mệnh tại Kỷ Sửu')).toBeVisible();
+  await page.getByRole('button', { name: 'Năm trước' }).click();
+  await page.getByRole('link', { name: 'Thiên bàn' }).click();
+  await expect(page.getByRole('button', { name: /^Cung Quan Lộc/ })).toContainText('L.Thái Tuế');
+  expect(calls).toEqual([]);
+  await page.getByRole('link', { name: 'Luận giải', exact: true }).click();
+  await page.getByRole('button', { name: 'Tạo bài luận' }).click();
+  await expect(page.getByText('Chưa tạo được bài luận')).toBeVisible();
+  await expect(page.getByText('Dữ kiện chính của lá số')).toBeVisible();
 });
 
 test('hồ sơ: tìm không dấu, sửa, xóa có xác nhận', async ({ page }) => {

@@ -94,6 +94,139 @@
         "viewYear",
         "createdAt"
       ]
+    },
+    "AiCache": {
+      "title": "AiCache",
+      "description": "Shared AI readings. The document ID is a SHA-256 of the anonymised prompt. Server only.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expireAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Field for a Firestore TTL policy"
+        }
+      },
+      "required": [
+        "text",
+        "model",
+        "createdAt",
+        "expireAt"
+      ]
+    },
+    "AiJob": {
+      "title": "AI reading job",
+      "description": "Queued reading request. Server only. Birth fields are cleared when the job ends.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "dob": {
+          "type": "string"
+        },
+        "hour": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        },
+        "client": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "viewYear": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "queuedAt": {
+          "type": "number"
+        },
+        "claimedAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "apiAfter": {
+          "type": "number"
+        },
+        "expireAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Field for a Firestore TTL policy"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "title",
+        "kind"
+      ]
+    },
+    "AiSettings": {
+      "title": "Queue settings",
+      "description": "Server only.",
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "chatgpt",
+            "gemini"
+          ]
+        },
+        "escalateMinutes": {
+          "type": "number"
+        },
+        "apiFallback": {
+          "type": "boolean"
+        },
+        "reviewAll": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "primary",
+        "escalateMinutes",
+        "apiFallback",
+        "reviewAll"
+      ]
     }
   },
   "firestore": {
@@ -108,6 +241,24 @@
         "$ref": "#/entities/Horoscope"
       },
       "description": "Saved horoscopes"
+    },
+    "/aiCache/{hash}": {
+      "schema": {
+        "$ref": "#/entities/AiCache"
+      },
+      "description": "Shared AI readings, no client access"
+    },
+    "/aiJobs/{hash}": {
+      "schema": {
+        "$ref": "#/entities/AiJob"
+      },
+      "description": "Reading queue, no client access"
+    },
+    "/aiSettings/{id}": {
+      "schema": {
+        "$ref": "#/entities/AiSettings"
+      },
+      "description": "Queue settings, no client access"
     }
   }
 }

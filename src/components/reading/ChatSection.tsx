@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { SUGGESTED_QUESTIONS } from '../../core/readings';
 import type { Chart } from '../../core/types';
+import { Link } from '../../lib/router';
 import { streamChat, type ChatMessage } from '../../services/ai';
 import { toBirth, type Profile } from '../../services/profiles';
 import { Prose } from './Prose';
@@ -35,7 +36,7 @@ export default function ChatSection({ profile, chart, base, query }: { profile: 
     requestAnimationFrame(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }));
     let partial = '';
     try {
-      const text = await streamChat(toBirth(profile, chart.info.viewYear), history, token, (t) => { partial = t; setDraft(t); }, controller.signal);
+      const { text } = await streamChat(toBirth(profile, chart.info.viewYear), history, token, (t) => { partial = t; setDraft(t); }, controller.signal);
       setMessages([...history, { role: 'model', text }]);
     } catch (e) {
       if (controller.signal.aborted) { if (partial) setMessages([...history, { role: 'model', text: partial }]); }
@@ -65,7 +66,7 @@ export default function ChatSection({ profile, chart, base, query }: { profile: 
           <h2 className="text-3xl">Hỏi về lá số này</h2>
           {messages.length > 0 && !running && <button type="button" className="link min-h-11 text-sm" onClick={() => { setMessages([]); setError(null); }}>Bắt đầu lại</button>}
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-ink-2"><strong className="font-semibold text-seal">Trợ lý AI</strong> trả lời dựa trên lá số của {profile.name}, năm xem {chart.info.viewYear}. Nội dung tham khảo theo tín ngưỡng Tử Vi.</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-2"><strong className="font-semibold text-seal">Trợ lý AI</strong> trả lời dựa trên lá số của {profile.name}, năm xem {chart.info.viewYear}. Nội dung tham khảo theo tín ngưỡng Tử Vi. Đừng nhập tên thật, số điện thoại hay thông tin nhạy cảm. <Link className="link" href="/phuong-phap">Dữ liệu gửi đi đâu?</Link></p>
 
         {empty && (
           <ul className="mt-6 border-t border-ink">

@@ -18,21 +18,28 @@ export function googleKeys(): KeyLoader {
 
 const decode = (part: string) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
-/** Kiểm tra Firebase ID token. Trả về uid, hoặc null nếu token không hợp lệ. */
-export async function verifyIdToken(token: string, projectId: string, loadKeys: KeyLoader): Promise<string | null> {
+/** Token của Firebase Auth Emulator không có chữ ký. server.ts chỉ dùng giá trị này ngoài production. */
+export const EMULATOR = 'emulator';
+
+export interface Identity { uid: string; email: string | null }
+
+/** Kiểm tra Firebase ID token. `email` chỉ có khi Google đã xác minh. Trả về null nếu token không hợp lệ. */
+export async function verifyIdToken(token: string, projectId: string, loadKeys: KeyLoader | typeof EMULATOR): Promise<Identity | null> {
   try {
     const [head, body, signature] = token.split('.');
     const header = decode(head);
     const claims = decode(body);
     const now = Date.now() / 1000;
-    if (header.alg !== 'RS256') return null;
+    if (loadKeys !== EMULATOR && header.alg !== 'RS256') return null;
     if (claims.aud !== projectId || claims.iss !== `https://securetoken.google.com/${projectId}`) return null;
     if (!(claims.exp > now) || !(claims.iat <= now + 60) || typeof claims.sub !== 'string' || !claims.sub) return null;
+    const identity = { uid: claims.sub, email: claims.email_verified === true && typeof claims.email === 'string' ? claims.email.toLowerCase() : null };
+    if (loadKeys === EMULATOR) return identity;
     const jwk = (await loadKeys())[header.kid];
     if (!jwk) return null;
     const key = createPublicKey({ key: jwk, format: 'jwk' });
     const valid = verify('RSA-SHA256', Buffer.from(`${head}.${body}`), key, Buffer.from(signature, 'base64url'));
-    return valid ? claims.sub : null;
+    return valid ? identity : null;
   } catch {
     return null;
   }

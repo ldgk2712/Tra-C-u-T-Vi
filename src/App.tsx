@@ -9,12 +9,14 @@ import { HomePage } from './pages/HomePage';
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
 const ChartPage = lazy(() => import('./pages/ChartPage'));
 const MethodPage = lazy(() => import('./pages/MethodPage'));
+const QueuePage = lazy(() => import('./pages/QueuePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function route(path: string) {
   if (path === '/') return <HomePage />;
   if (path === '/ho-so') return <LibraryPage />;
   if (path === '/phuong-phap') return <MethodPage />;
+  if (path === '/quan-ly') return <QueuePage />;
   const chart = /^\/la-so\/([^/]+)(?:\/(.*))?$/.exec(path);
   if (chart) return <ChartPage key={chart[1]} id={decodeURIComponent(chart[1])} section={chart[2] ?? ''} />;
   return <NotFoundPage />;

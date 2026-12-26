@@ -16,10 +16,12 @@ createServer((req, res) => {
     const system = data.systemInstruction.parts.map((p) => p.text).join('');
     const question = data.contents.at(-1).parts[0].text;
     requests.push({ system, question });
-    if (question.includes('LOI-429')) { res.writeHead(429, { 'Content-Type': 'application/json' }); res.end('{"error":{"code":429,"message":"quota"}}'); return; }
+    // Câu trả lời hỏng: mọi model đều bị loại, nhưng không nơi nào phải nghỉ nên không ảnh hưởng test chạy song song.
+    if (question.includes('LOI-AI')) { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.end(`data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: 'broken' }] }, finishReason: 'STOP' }] })}\r\n\r\n`); return; }
 
-    const [, main] = /## Cung Mệnh[^\n]*\nChính tinh: ([^\n]+)/.exec(system);
-    const star = main.split(',')[0].replace(/ \(.*/, '');
+    if (system.includes('biên tập viên')) { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.end(`data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: '{"tu_nhien":3,"ro_rang":3,"cu_the":3,"giong_dieu":3}' }] }, finishReason: 'STOP' }] })}\r\n\r\n`); return; }
+    const [, main] = /## Cung Mệnh[^\n]*\nChính tinh: ([^\n]+)/.exec(system) ?? [];
+    const star = (main ?? 'Vô Chính Diệu').split(',')[0].replace(/ \(.*/, '');
     const text = [
       '## Tóm lược\n\n', `Bài kiểm thử. Cung Mệnh có **${star}** `, `[[${star}|Mệnh]], thường được hiểu là điểm bắt đầu khi đọc lá số. `,
       'Một căn cứ cố tình sai [[Sao Không Có|Mệnh]] để thử phần đối chiếu.\n\n',
