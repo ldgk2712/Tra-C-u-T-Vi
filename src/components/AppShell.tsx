@@ -65,7 +65,7 @@ export const AppShell: React.FC<AppShellProps> = ({ view, hasChart, isSample, si
               </button>
             ) : (
               <>
-                <Button variant="text" onClick={() => onNavigate('profiles')} aria-label="Hồ sơ lá số" className="min-w-11 text-muc hover:text-tim"><UserRound size={20} strokeWidth={1.75} aria-hidden="true" /><span className="hidden lg:inline">Hồ sơ</span></Button>
+                <Button variant="text" onClick={() => onNavigate('profiles')} aria-label="Hồ sơ lá số" className="min-w-11 text-muc hover:text-tim max-[359px]:hidden"><UserRound size={20} strokeWidth={1.75} aria-hidden="true" /><span className="hidden lg:inline">Hồ sơ</span></Button>
                 <Button variant="secondary" className="whitespace-nowrap px-4" onClick={onSignIn} disabled={signingIn}>{signingIn ? 'Đang mở…' : 'Đăng nhập'}</Button>
               </>
             ))}

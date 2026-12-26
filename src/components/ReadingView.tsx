@@ -125,6 +125,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
   const headings = (text ?? '').match(/^#{1,4} .+$/gm)?.map((h) => h.replace(/^#+\s*/, '').replace(/[*_`]/g, '')) ?? [];
   const jumpTo = (index: number) => articleRef.current?.querySelectorAll('.bai-doc :is(h1, h2, h3, h4)')[index]?.scrollIntoView();
 
+  const noteOf = (id: string) => (readings.status('palaces', id) === 'loading' ? 'loading' as const : readings.text('palaces', id) ? 'done' as const : undefined);
+
+  // Bài tiểu vận gắn với một năm: đổi năm thì mở bài của năm mới, không ghi đè bài cũ.
+  const rewrite = (item: Item) => {
+    const current = item.key.startsWith('tieu-van-') ? items.find((i) => i.key === `tieu-van-${info.viewYear}`) : undefined;
+    if (current) open(current, true);
+    else void readings.run(item.kind, item.key, item.request);
+  };
+
   const suggestions = [
     { item: items[0], why: 'Bức tranh chung: cách cục, điểm mạnh, khuyết điểm. Nên đọc trước.' },
     { item: items.find((i) => i.title === 'Cung Mệnh'), why: 'Tính cách và tố chất của riêng bạn.' },
@@ -185,7 +194,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
                 palaces={palaces}
                 selectedId={active?.kind === 'palaces' ? active.key : null}
                 onSelect={(id) => { const item = listed.find((i) => i.key === id); if (item) open(item, true); }}
-                noteOf={(id) => (readings.status('palaces', id) === 'loading' ? 'loading' : readings.text('palaces', id) ? 'done' : undefined)}
+                noteOf={noteOf}
               />
               <p className="mt-3 text-sm text-muc-phu">Bấm một cung để AI viết bài. Bài có sẵn thì mở ra ngay.</p>
             </div>
@@ -217,13 +226,13 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
         )}
       </div>
 
-      <article ref={articleRef} tabIndex={-1} aria-label={active?.title ?? 'Bài luận giải'} className={cn('min-w-0 outline-none lg:block lg:border-l lg:border-ke lg:pl-14', !active && 'hidden')}>
+      <article ref={articleRef} tabIndex={-1} aria-label={active?.title ?? 'Bài luận giải'} className={cn('min-w-0 outline-none lg:block lg:border-l lg:border-ke lg:pl-14', !active && (group === 'holistic' ? 'max-lg:mt-10' : 'hidden'))}>
         {!active && (
           <div className="max-w-3xl">
-            <h2 className="text-[1.75rem] font-bold leading-tight">Ba bài nên đọc trước</h2>
+            <h2 className="text-[1.75rem] font-bold leading-tight">Nên đọc trước</h2>
             <ul className="mt-4 border-b border-ke">
               {suggestions.map(({ item, why }) => (
-                <li key={item.title} className="border-t border-ke">
+                <li key={item.title} className={cn('border-t border-ke', item.kind === 'holistic' && 'max-lg:hidden')}>
                   <button type="button" onClick={() => open(item, true)} className="group w-full py-4 text-left">
                     <span className="block font-serif text-[1.375rem] font-bold leading-tight group-hover:text-tim">{item.title}</span>
                     <span className="mt-1 block text-sm text-muc-phu">{why}</span>
@@ -235,9 +244,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
               <>
                 <h2 className="mt-12 text-[1.75rem] font-bold leading-tight">Hoặc chọn một cung</h2>
                 <PalaceMap
-                  className="mt-4" showStars palaces={palaces} onSelect={(id) => { const item = items.find((i) => i.kind === 'palaces' && i.key === id); if (item) open(item, true); }}
-                  noteOf={(id) => (readings.status('palaces', id) === 'loading' ? 'loading' : readings.text('palaces', id) ? 'done' : undefined)}
-                />
+                  className="mt-4 md:aspect-[2/1]" showStars palaces={palaces} onSelect={(id) => { const item = items.find((i) => i.kind === 'palaces' && i.key === id); if (item) open(item, true); }}
+                  noteOf={noteOf}
+                >
+                  <p className="bg-dem px-2"><span className="block font-serif text-lg font-bold leading-tight [overflow-wrap:anywhere] md:text-2xl">{info.name}</span><span className="mt-1 block text-xs text-dem-phu md:text-sm">Bấm một cung để đọc</span></p>
+                </PalaceMap>
               </>
             )}
           </div>
@@ -261,7 +272,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
                 {writtenFor && writtenFor !== info.viewYear && (
                   <p className="mt-5 max-w-[68ch] bg-tim-nhat px-4 py-3 text-sm">
                     Bài này viết cho năm xem {writtenFor}, còn lá số đang xem năm {info.viewYear}.{' '}
-                    <button type="button" className="font-semibold text-tim underline underline-offset-4" onClick={() => void readings.run(active.kind, active.key, active.request)}>Viết lại cho năm {info.viewYear}</button>
+                    <button type="button" className="font-semibold text-tim underline underline-offset-4" onClick={() => rewrite(active)}>{active.key.startsWith('tieu-van-') ? `Đọc tiểu vận ${info.viewYear}` : `Viết lại cho năm ${info.viewYear}`}</button>
                   </p>
                 )}
                 <div className="bai-doc mt-7"><Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{text}</Markdown></div>

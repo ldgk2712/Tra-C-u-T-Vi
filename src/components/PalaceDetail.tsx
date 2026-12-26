@@ -24,7 +24,7 @@ const StarGroup: React.FC<{ title: string; stars: Star[] }> = ({ title, stars })
               type="button"
               aria-expanded={open === star.name}
               onClick={() => setOpen(open === star.name ? null : star.name)}
-              className={cn('-ml-1.5 min-h-8 rounded-[4px] px-1.5 text-sm decoration-1 underline-offset-4 hover:underline pointer-coarse:min-h-10', ELEMENT_TEXT[element], open === star.name && 'font-semibold underline')}
+              className={cn('-ml-1.5 min-h-8 rounded-[4px] px-1.5 text-sm decoration-1 underline-offset-4 hover:underline pointer-coarse:-my-1 pointer-coarse:min-h-10', ELEMENT_TEXT[element], open === star.name && 'font-semibold underline')}
             >
               {name}{code && ` ${code}`}
             </button>

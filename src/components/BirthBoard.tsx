@@ -90,7 +90,7 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
     >
       <div className="on-dem relative col-span-4 px-4 pb-6 pt-5 md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-2 md:flex md:flex-col md:justify-center md:px-6 md:pb-28 xl:px-12">
         <Rays litId={picked?.id} className="hidden md:block" />
-        <label htmlFor="fullname" className="relative self-start text-sm font-medium">Họ và tên</label>
+        <label htmlFor="fullname" className="relative self-start bg-dem pr-1.5 text-sm font-medium">Họ và tên</label>
         <input
           id="fullname" name="fullname" data-field="name" autoComplete="name" spellCheck={false} maxLength={99}
           value={name} onChange={(e) => { setName(e.target.value); clear('name'); }}
@@ -100,7 +100,7 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
         <FieldError id="name-error">{errors.name}</FieldError>
 
         <fieldset className="mt-4">
-          <legend className="relative text-sm font-medium">Ngày sinh dương lịch</legend>
+          <legend className="relative bg-dem pr-1.5 text-sm font-medium">Ngày sinh dương lịch</legend>
           <div className="mt-1.5 grid grid-cols-[1fr_1.15fr_1.4fr] gap-2 lg:max-xl:gap-1.5">
             {([
               ['Ngày', day, setDay, 2], ['Tháng', month, setMonth, 2], ['Năm', year, setYear, 4],
@@ -117,7 +117,7 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
         </fieldset>
 
         <fieldset className="mt-4">
-          <legend className="relative text-sm font-medium">Giới tính</legend>
+          <legend className="relative bg-dem pr-1.5 text-sm font-medium">Giới tính</legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             {[['Nam giới', 'Nam'], ['Nữ giới', 'Nữ']].map(([value, label], i) => (
               <label
@@ -150,7 +150,7 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
             key={id}
             style={{ '--r': row, '--c': col } as React.CSSProperties}
             className={cn(
-              'relative flex min-h-16 min-w-0 cursor-pointer flex-col justify-center px-2.5 py-2 transition-colors duration-150 has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 md:justify-between md:p-3.5 md:[grid-column:var(--c)] md:[grid-row:var(--r)]',
+              'relative flex min-h-16 min-w-0 cursor-pointer flex-col justify-center px-2.5 py-2 max-[359px]:px-1 transition-colors duration-150 has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 md:justify-between md:p-3.5 md:[grid-column:var(--c)] md:[grid-row:var(--r)]',
               hour === value ? 'on-tim has-focus-visible:outline-white' : 'bg-mat hover:bg-tim-nhat has-focus-visible:outline-tim',
             )}
           >

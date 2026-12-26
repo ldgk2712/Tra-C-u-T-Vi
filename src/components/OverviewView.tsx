@@ -31,7 +31,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
     menh && { id: menh.id, label: 'Bạn là ai', palace: menh, note: 'Cung Mệnh nói về tính cách và tố chất.' },
     than && { id: than.id, label: 'Nửa đời sau nghiêng về', palace: than, note: `Thân an tại cung ${palaceName(than)}.` },
     decade && { id: decade.palace.id, label: 'Mười năm này', palace: decade.palace, note: `Đại vận ${ageRange(decade.palace)} tuổi, đến hết năm ${decade.fromYear + 9}.` },
-    yearPalace && { id: yearPalace.id, label: `Năm ${info.viewYear} ${info.viewYearCanChi}`, palace: yearPalace, note: yearPalace === menh ? 'Lưu Thái Tuế năm nay đóng ngay tại cung Mệnh, nên trùng với ô đầu.' : 'Cung có Lưu Thái Tuế, nơi chuyện trong năm dễ lộ rõ.' },
+    yearPalace && { id: yearPalace.id, label: `Năm ${info.viewYear} ${info.viewYearCanChi}`, palace: yearPalace, note: yearPalace === menh ? 'Lưu Thái Tuế đóng tại cung Mệnh: năm nay nổi bật nhất là chuyện của chính bạn.' : 'Cung có Lưu Thái Tuế, nơi chuyện trong năm dễ lộ rõ.' },
   ].filter((a) => !!a);
 
   const byStatus = Object.entries(STATUS).map(([code, label]) => ({

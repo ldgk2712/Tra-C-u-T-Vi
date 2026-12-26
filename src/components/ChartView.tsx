@@ -20,6 +20,7 @@ interface ChartViewProps {
 
 export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelect, onYearChange, onRead, hasReading }) => {
   const [showAnnual, setShowAnnual] = useState(true);
+  const [touched, setTouched] = useState(false);
   const [exporting, setExporting] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
@@ -32,6 +33,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
   years.sort((a, b) => a - b);
 
   const selected = palaces.find((p) => p.id === selectedId);
+  const pick = (id: string) => { setTouched(true); onSelect(id); };
   const hasAnnual = palaces.some((p) => p.annualStars?.length);
 
   // Luôn xuất bản đầy đủ rộng 1200px, kể cả khi đang xem trên điện thoại.
@@ -78,11 +80,11 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
           </div>
           {showAnnual && !hasAnnual && <p className="mb-3 bg-tim-nhat px-3 py-2 text-sm">Chưa có dữ liệu sao lưu cho năm {info.viewYear}. Các sao khác trên lá số không bị ảnh hưởng.</p>}
 
-          <ChartBoard chart={chart} selectedId={selectedId} onSelect={onSelect} showAnnualStars={showAnnual} />
+          <ChartBoard chart={chart} selectedId={selectedId} onSelect={pick} showAnnualStars={showAnnual} />
 
-          {/* Trên mobile, phần chi tiết nằm dưới bàn: thanh này đổi ngay theo cung vừa chạm. */}
+          {/* Trên mobile, phần chi tiết nằm dưới bàn: thanh này đổi theo cung vừa chạm và dính đáy sau lần chạm đầu. */}
           {selected && (
-            <div className="on-tim sticky bottom-[calc(4.0625rem+env(safe-area-inset-bottom))] z-20 mt-4 flex items-center gap-3 py-2 pl-4 pr-2 md:bottom-0 lg:hidden">
+            <div className={cn('on-tim z-20 mt-4 flex items-center gap-3 py-2 pl-4 pr-2 lg:hidden', touched && 'max-md:sticky max-md:bottom-[calc(4.0625rem+env(safe-area-inset-bottom))]')}>
               <p className="min-w-0 flex-1 text-sm leading-snug" aria-live="polite">
                 <span className="block font-serif text-lg font-bold leading-tight">{palaceName(selected)}</span>
                 <span className="block text-muc-phu">{mainStarText(selected)}</span>

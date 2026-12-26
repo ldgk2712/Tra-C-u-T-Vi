@@ -15,10 +15,12 @@ interface PalaceMapProps {
   /** Hiện thêm chính tinh, dùng khi bàn đủ rộng. */
   showStars?: boolean;
   className?: string;
+  /** Nội dung giữa Thiên Bàn. */
+  children?: React.ReactNode;
 }
 
 /** Bàn 12 cung rút gọn: chỉ tên cung, dùng để chọn bài và làm hình ở màn hình trống. */
-export const PalaceMap: React.FC<PalaceMapProps> = ({ palaces, selectedId = null, noteOf, onSelect, showStars, className }) => {
+export const PalaceMap: React.FC<PalaceMapProps> = ({ palaces, selectedId = null, noteOf, onSelect, showStars, className, children }) => {
   const relations = selectedId ? getRelations(selectedId) : null;
   const cell = 'flex min-w-0 flex-col justify-between p-1.5 text-left';
 
@@ -38,7 +40,7 @@ export const PalaceMap: React.FC<PalaceMapProps> = ({ palaces, selectedId = null
             className={cn(cell, 'min-h-11 transition-colors focus-visible:z-10 focus-visible:-outline-offset-3', on ? 'on-tim focus-visible:outline-white' : related ? 'bg-tim-nhat hover:bg-[#ecdfee]' : 'bg-mat hover:bg-[#f0ebf2]')}
           >
             <span className="font-serif text-[0.9375rem] font-bold leading-[1.15]">{palaceName(palace)}</span>
-            {showStars && <span className="mt-0.5 flex-1 text-xs leading-snug text-muc-phu">{mainStarText(palace)}</span>}
+            {showStars && <span className="mt-0.5 hidden flex-1 text-xs leading-snug text-muc-phu md:block">{mainStarText(palace)}</span>}
             {note === 'done' && <Check size={14} strokeWidth={2.25} className="self-end" aria-hidden="true" />}
             {note === 'loading' && <span className="self-end text-xs text-muc-phu">Đang viết</span>}
           </button>
@@ -47,6 +49,7 @@ export const PalaceMap: React.FC<PalaceMapProps> = ({ palaces, selectedId = null
       <div className="on-dem relative col-span-2 col-start-2 row-span-2 row-start-2 overflow-hidden">
         <Rays />
         {selectedId && <RelationLines key={selectedId} id={selectedId} />}
+        {children && <div className="relative grid size-full place-items-center p-3 text-center">{children}</div>}
       </div>
     </div>
   );

@@ -19,8 +19,8 @@ const EDGES = BRANCHES.map((a, i) => {
     Object.assign(style, { justifySelf: b.col > a.col ? 'end' : 'start', alignSelf: a.row === 1 ? 'start' : 'end' });
     return { a, b, style, shift: `translate(${b.col > a.col ? '50%' : '-50%'}, ${a.row === 1 ? '-50%' : '50%'})` };
   }
-  Object.assign(style, { alignSelf: b.row > a.row ? 'end' : 'start', justifySelf: 'var(--cho)' });
-  return { a, b, style, shift: `translate(0, ${b.row > a.row ? '35%' : '-65%'})` };
+  Object.assign(style, { alignSelf: b.row > a.row ? 'end' : 'start', justifySelf: 'center' });
+  return { a, b, style, shift: `translate(0, ${b.row > a.row ? '50%' : '-50%'})` };
 });
 
 export const ChartBoard: React.FC<ChartBoardProps> = ({ chart, selectedId, onSelect, showAnnualStars = false, boardRef }) => {
@@ -37,7 +37,7 @@ export const ChartBoard: React.FC<ChartBoardProps> = ({ chart, selectedId, onSel
 
   return (
     <div ref={boardRef} className="@container w-full">
-      <div className="grid w-full [--cho:end] @min-[600px]:[--cho:center] grid-cols-4 grid-rows-[repeat(4,minmax(6.75rem,auto))] gap-px border border-vien bg-vien @min-[600px]:grid-rows-[repeat(4,minmax(11rem,auto))] @min-[840px]:grid-rows-[repeat(4,minmax(12.5rem,auto))]">
+      <div className="grid w-full grid-cols-4 grid-rows-[repeat(4,minmax(6.75rem,auto))] gap-px border border-vien bg-vien @min-[600px]:grid-rows-[repeat(4,minmax(11rem,auto))] @min-[840px]:grid-rows-[repeat(4,minmax(12.5rem,auto))]">
         {BRANCHES.map(({ id, row, col }) => {
           const palace = byId.get(id);
           return palace ? (

@@ -36,11 +36,12 @@ export function useReadings(chartKey: string, initial: Analyses | undefined, doc
   if (docId) docIds.current.set(chartKey, docId);
 
   const persist = useCallback(async (id: string, saved: Saved) => {
+    // Cập nhật danh sách trước: khi mất mạng, Firestore giữ lệnh ghi lại và không trả lời ngay.
+    onSaved(id, withReading(saved));
     try {
       // FieldPath để khóa có dấu "/" hoặc "." vẫn ghi được; đường dẫn khóa không đổi.
       const field = saved.kind === 'holistic' ? new FieldPath('analyses', 'holistic') : new FieldPath('analyses', saved.kind, saved.key);
       await updateDoc(doc(db, 'horoscopes', id), field, saved.text);
-      onSaved(id, withReading(saved));
     } catch (error) {
       console.error('Error saving analysis to Firestore', error);
     }
@@ -79,7 +80,7 @@ export function useReadings(chartKey: string, initial: Analyses | undefined, doc
         setStatuses((prev) => ({ ...prev, [id]: undefined }));
       }
       const startedDoc = docIds.current.get(startedFor);
-      if (startedDoc) await persist(startedDoc, saved);
+      if (startedDoc) void persist(startedDoc, saved);
       else unsaved.current.set(startedFor, [...(unsaved.current.get(startedFor) ?? []), saved]);
     } catch (error) {
       console.error('Lỗi phân tích:', error);
