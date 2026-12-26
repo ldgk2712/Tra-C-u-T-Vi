@@ -1,98 +1,39 @@
-import React, { useState } from 'react';
-import { Header } from './components/Header';
-import { HomeView } from './components/HomeView';
-import { HoroscopeView } from './components/HoroscopeView';
-import { OverviewDashboard } from './components/OverviewDashboard';
-import { generateChart, updateChartYear } from './utils/chartGenerator';
-import { Palace, CentralInfo } from './data/mockData';
-import { useAuth } from './contexts/AuthContext';
-import { db } from './lib/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { Suspense, lazy } from 'react';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { SiteFooter } from './components/SiteFooter';
+import { SiteHeader } from './components/SiteHeader';
+import { Loading } from './components/ui/States';
+import { useLocation } from './lib/router';
+import { HomePage } from './pages/HomePage';
 
-type View = 'home' | 'chart' | 'overview';
+const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+const ChartPage = lazy(() => import('./pages/ChartPage'));
+const MethodPage = lazy(() => import('./pages/MethodPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-function App() {
-  const [currentView, setCurrentView] = useState<View>('home');
-  const [chartData, setChartData] = useState<{ palaces: Palace[], centralInfo: CentralInfo } | null>(null);
-  const { user } = useAuth();
+function route(path: string) {
+  if (path === '/') return <HomePage />;
+  if (path === '/ho-so') return <LibraryPage />;
+  if (path === '/phuong-phap') return <MethodPage />;
+  const chart = /^\/la-so\/([^/]+)(?:\/(.*))?$/.exec(path);
+  if (chart) return <ChartPage key={chart[1]} id={decodeURIComponent(chart[1])} section={chart[2] ?? ''} />;
+  return <NotFoundPage />;
+}
 
-  const handleGenerate = async (formData: any) => {
-    const newChartData = generateChart(formData);
-    if (formData.isMock) {
-      newChartData.centralInfo.isMock = true;
-    }
-
-    if (formData.id) {
-      newChartData.centralInfo.docId = formData.id;
-      newChartData.centralInfo.analyses = formData.analyses || {};
-    }
-
-    setChartData(newChartData);
-    setCurrentView('overview');
-
-    if (user && !formData.isMock && !formData.id) {
-      try {
-        const docRef = await addDoc(collection(db, 'horoscopes'), {
-          uid: user.uid,
-          name: formData.name,
-          dob: formData.dob,
-          hour: formData.hour,
-          gender: formData.gender,
-          viewYear: formData.viewYear,
-          createdAt: new Date().toISOString(),
-          analyses: {},
-        });
-
-        setChartData(prev => {
-          if (!prev) return null;
-          return {
-            ...prev,
-            centralInfo: {
-              ...prev.centralInfo,
-              docId: docRef.id,
-              analyses: {},
-            },
-          };
-        });
-      } catch (error) {
-        console.error('Error saving horoscope to Firestore', error);
-      }
-    }
-  };
-
-  const handleYearChange = (newYear: number) => {
-    if (chartData) {
-      setChartData(updateChartYear(chartData, newYear));
-    }
-  };
-
-  if (currentView === 'overview') {
-    return (
-      <OverviewDashboard
-        onNavigate={setCurrentView}
-        chartData={chartData}
-      />
-    );
-  }
-
-  if (currentView === 'chart') {
-    return (
-      <HoroscopeView
-        onNavigate={setCurrentView}
-        chartData={chartData}
-        onYearChange={handleYearChange}
-      />
-    );
-  }
-
+export default function App() {
+  const { path } = useLocation();
   return (
-    <div className="min-h-screen bg-[#f7f3e9] font-sans">
-      <Header onNavigate={setCurrentView} />
-      <main>
-        <HomeView onNavigate={setCurrentView} onGenerate={handleGenerate} />
+    <div className="flex min-h-dvh flex-col">
+      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2">
+        Tới nội dung chính
+      </a>
+      <SiteHeader dark={path === '/'} />
+      <main id="noi-dung" className="flex-1">
+        <ErrorBoundary key={path}>
+          <Suspense fallback={<Loading label="Đang mở trang" />}>{route(path)}</Suspense>
+        </ErrorBoundary>
       </main>
+      <SiteFooter />
     </div>
   );
 }
-
-export default App;
