@@ -62,7 +62,7 @@ export const DecadesView: React.FC<DecadesViewProps> = ({ chart, onOpenPalace, o
       <div>
         <h3 className="text-[1.375rem] font-bold leading-tight">Từng năm trong đại vận</h3>
         <p className="mt-1 text-sm text-muc-phu">Lưu Thái Tuế mỗi năm đóng ở một cung khác nhau. Bấm một năm để mở lá số theo năm đó.</p>
-        <ul className="mt-3 grid grid-cols-2 gap-x-5 sm:gap-x-8 lg:grid-cols-1 xl:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-2 gap-x-5 sm:gap-x-8">
           {Array.from({ length: 10 }, (_, i) => picked.fromYear + i).map((year) => {
             const palace = chart.palaces.find((p) => p.id === yearBranchId(year))!;
             return (
@@ -70,7 +70,7 @@ export const DecadesView: React.FC<DecadesViewProps> = ({ chart, onOpenPalace, o
                 <button type="button" onClick={() => onOpenYear(year, palace.id)} className="grid min-h-11 w-full grid-cols-[2.5rem_1fr] sm:grid-cols-[3rem_5rem_1fr] items-center gap-2 py-2 text-left text-sm leading-snug hover:text-tim">
                   <span className="font-semibold tabular-nums">{year}</span>
                   <span className="hidden text-muc-phu sm:inline">{yearCanChi(year)}</span>
-                  <span>{palaceName(palace)}<span className="max-sm:hidden"> ({branchName(palace.id)})</span>{year === viewYear && <strong className="font-semibold text-tim">, đang xem</strong>}</span>
+                  <span>{palaceName(palace)}<span className="max-sm:hidden lg:max-xl:hidden"> ({branchName(palace.id)})</span>{year === viewYear && <strong className="block text-xs font-semibold text-tim">Đang xem</strong>}</span>
                 </button>
               </li>
             );

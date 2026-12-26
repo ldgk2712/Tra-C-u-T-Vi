@@ -124,15 +124,21 @@ function App() {
     if (user && !input.isMock && !input.id) void save(next);
   };
 
-  const openSaved = (item: Horoscope) => openChart({
-    id: item.id,
-    name: item.name || '',
-    dob: item.dob || '',
-    hour: item.hour || '',
-    gender: item.gender || 'Nam giới',
-    viewYear: item.viewYear || new Date().getFullYear().toString(),
-    analyses: item.analyses || {},
-  });
+  const openSaved = (item: Horoscope) => {
+    if (!item.dob || !item.hour) {
+      toast('Lá số này thiếu ngày hoặc giờ sinh nên không mở được. Hãy lập lại lá số mới.', 'error');
+      return;
+    }
+    openChart({
+      id: item.id,
+      name: item.name || '',
+      dob: item.dob || '',
+      hour: item.hour || '',
+      gender: item.gender || 'Nam giới',
+      viewYear: item.viewYear || new Date().getFullYear().toString(),
+      analyses: item.analyses || {},
+    });
+  };
 
   const changeYear = (year: number) => setOpen((prev) => (prev ? { ...prev, data: updateChartYear(prev.data, year) } : prev));
 

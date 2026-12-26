@@ -26,6 +26,8 @@ const countReadings = (a: Horoscope['analyses']) =>
 
 /** Cung Mệnh của từng lá số, tính bằng đúng bộ an sao của lá số chi tiết. */
 function menhOf(item: Horoscope): Palace | undefined {
+  // Thiếu ngày hoặc giờ thì generateChart tự lấy giá trị mặc định, kết quả không có nghĩa.
+  if (!item.dob || !item.hour) return undefined;
   try {
     const chart = generateChart({ name: item.name, dob: item.dob, hour: item.hour, gender: item.gender, viewYear: item.viewYear });
     return chart.centralInfo.isMock ? undefined : findPalace(chart.palaces, 'Mệnh');

@@ -130,7 +130,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace,
           <p className="mt-2 text-dem-phu">AI viết bài dựa trên đúng các sao trong 12 cung: toàn lá số, từng cung, tám chủ đề đời sống, hoặc câu hỏi riêng của bạn.</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button variant="light" onClick={onReading}>Chọn bài luận giải</Button>
+          <Button variant="light" onClick={onReading}>Đọc luận giải</Button>
           <Button variant="secondary" className="border-dem-vien bg-transparent text-dem-chu hover:border-white hover:text-white" onClick={onAsk}>Hỏi AI</Button>
         </div>
       </section>

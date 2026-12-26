@@ -119,7 +119,7 @@ export function splitLunar(value: string) {
 }
 
 /** "13h - 14h59" thành "13–15 giờ", cùng cách ghi với form. */
-function hourRange(text: string) {
+function hourRange(text = '') {
   const match = text.match(/^(\d+)h\d*\s*-\s*(\d+)h59$/);
   return match ? `${match[1]}–${Number(match[2]) + 1} giờ` : text;
 }
