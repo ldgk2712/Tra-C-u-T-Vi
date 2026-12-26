@@ -2,40 +2,111 @@
   "entities": {
     "User": {
       "title": "User",
-      "description": "User profile information",
+      "description": "Account profile from version 1. The current app does not write this collection.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "description": "Firebase Auth UID" },
-        "email": { "type": "string", "format": "email" },
-        "displayName": { "type": "string" },
-        "photoURL": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "photoURL": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "email"]
+      "required": [
+        "uid",
+        "email"
+      ]
     },
     "Horoscope": {
       "title": "Horoscope",
       "description": "Saved horoscope data",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "description": "Owner UID" },
-        "name": { "type": "string", "description": "Name of the person" },
-        "dob": { "type": "string", "description": "Date of birth" },
-        "hour": { "type": "string", "description": "Hour of birth" },
-        "gender": { "type": "string", "description": "Gender" },
-        "viewYear": { "type": "string", "description": "Year of view" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the person",
+          "maxLength": 100
+        },
+        "dob": {
+          "type": "string",
+          "description": "Solar date of birth, YYYY-MM-DD. Documents from version 1 may use DD/MM/YYYY."
+        },
+        "hour": {
+          "type": "string",
+          "enum": [
+            "ty",
+            "suu",
+            "dan",
+            "mao",
+            "thin",
+            "ty_snake",
+            "ngo",
+            "mui",
+            "than",
+            "dau",
+            "tuat",
+            "hoi"
+          ],
+          "description": "Two-hour period of birth"
+        },
+        "gender": {
+          "type": "string",
+          "enum": [
+            "Nam giới",
+            "Nữ giới"
+          ]
+        },
+        "viewYear": {
+          "type": "string",
+          "description": "Year being viewed when the document was created. The app now keeps the year in the URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "analyses": {
+          "type": "object",
+          "description": "Saved AI readings. v2 maps '<kind>__<topic>__<year>' to { text, at }. Keys holistic, palaces, self and deep come from version 1 and are read only."
+        }
       },
-      "required": ["uid", "name", "dob", "hour", "gender", "viewYear", "createdAt"]
+      "required": [
+        "uid",
+        "name",
+        "dob",
+        "hour",
+        "gender",
+        "viewYear",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": { "$ref": "#/entities/User" },
+      "schema": {
+        "$ref": "#/entities/User"
+      },
       "description": "User profiles"
     },
     "/horoscopes/{horoscopeId}": {
-      "schema": { "$ref": "#/entities/Horoscope" },
+      "schema": {
+        "$ref": "#/entities/Horoscope"
+      },
       "description": "Saved horoscopes"
     }
   }

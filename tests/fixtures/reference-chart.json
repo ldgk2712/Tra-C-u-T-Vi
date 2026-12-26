@@ -1,0 +1,179 @@
+{
+ "note": "Lá số tham chiếu có sẵn trong bản đầu của repo (chép từ phần mềm khác), đã bỏ tên.",
+ "dob": "2003-12-27",
+ "hour": "mui",
+ "gender": "Nam giới",
+ "monthCanChi": "Ất Sửu",
+ "dayCanChi": "Giáp Tuất",
+ "hourCanChi": "Tân Mùi",
+ "palaces": [
+  {
+   "id": "ty",
+   "canChi": "Đ.Tỵ",
+   "name": "HUYNH ĐỆ",
+   "age": 16,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Liêm Trinh",
+    "Tham Lang"
+   ],
+   "tieuHan": "Hợi",
+   "trangSinh": "Tuyệt"
+  },
+  {
+   "id": "ngo",
+   "canChi": "M.Ngọ",
+   "name": "MỆNH",
+   "age": 6,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Cự Môn"
+   ],
+   "tieuHan": "Tý",
+   "trangSinh": "Mộ"
+  },
+  {
+   "id": "mui",
+   "canChi": "K.Mùi",
+   "name": "PHỤ MẪU",
+   "age": 116,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Thiên Tướng"
+   ],
+   "tieuHan": "Sửu",
+   "trangSinh": "Tử"
+  },
+  {
+   "id": "than",
+   "canChi": "C.Thân",
+   "name": "PHÚC ĐỨC",
+   "age": 106,
+   "than": true,
+   "tuan": true,
+   "triet": false,
+   "mainStars": [
+    "Thiên Đồng",
+    "Thiên Lương"
+   ],
+   "tieuHan": "Dần",
+   "trangSinh": "Bệnh"
+  },
+  {
+   "id": "dau",
+   "canChi": "T.Dậu",
+   "name": "ĐIỀN TRẠCH",
+   "age": 96,
+   "than": false,
+   "tuan": true,
+   "triet": false,
+   "mainStars": [
+    "Vũ Khúc",
+    "Thất Sát"
+   ],
+   "tieuHan": "Mão",
+   "trangSinh": "Suy"
+  },
+  {
+   "id": "tuat",
+   "canChi": "N.Tuất",
+   "name": "QUAN LỘC",
+   "age": 86,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Thái Dương"
+   ],
+   "tieuHan": "Thìn",
+   "trangSinh": "Đế Vượng"
+  },
+  {
+   "id": "hoi",
+   "canChi": "Q.Hợi",
+   "name": "NÔ BỘC",
+   "age": 76,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [],
+   "tieuHan": "Tỵ",
+   "trangSinh": "Lâm Quan"
+  },
+  {
+   "id": "ty_bottom",
+   "canChi": "G.Tý",
+   "name": "THIÊN DI",
+   "age": 66,
+   "than": false,
+   "tuan": false,
+   "triet": true,
+   "mainStars": [
+    "Thiên Cơ"
+   ],
+   "tieuHan": "Ngọ",
+   "trangSinh": "Quan Đới"
+  },
+  {
+   "id": "suu",
+   "canChi": "Ấ.Sửu",
+   "name": "TẬT ÁCH",
+   "age": 56,
+   "than": false,
+   "tuan": false,
+   "triet": true,
+   "mainStars": [
+    "Tử Vi",
+    "Phá Quân"
+   ],
+   "tieuHan": "Mùi",
+   "trangSinh": "Mộc Dục"
+  },
+  {
+   "id": "dan",
+   "canChi": "G.Dần",
+   "name": "TÀI BẠCH",
+   "age": 46,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [],
+   "tieuHan": "Thân",
+   "trangSinh": "Tràng Sinh"
+  },
+  {
+   "id": "mao",
+   "canChi": "Ấ.Mão",
+   "name": "TỬ TỨC",
+   "age": 36,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Thiên Phủ"
+   ],
+   "tieuHan": "Dậu",
+   "trangSinh": "Dưỡng"
+  },
+  {
+   "id": "thin",
+   "canChi": "B.Thìn",
+   "name": "PHU THÊ",
+   "age": 26,
+   "than": false,
+   "tuan": false,
+   "triet": false,
+   "mainStars": [
+    "Thái Âm"
+   ],
+   "tieuHan": "Tuất",
+   "trangSinh": "Thai"
+  }
+ ]
+}
