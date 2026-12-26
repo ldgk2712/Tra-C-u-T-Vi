@@ -119,3 +119,11 @@ Mỗi bài được lưu ngay vào `samples.json`, nên hết lượt giữa ch�
 ## Thêm nhà cung cấp mới
 
 Dịch vụ kiểu OpenAI: thêm một hàm vào `server/ai/openaiCompatible.ts`, khai báo trong `config.ts` và viết điều kiện miễn phí trong `paidRisk`. Không phải sửa route, prompt hay giao diện.
+
+## Đưa lên Vercel
+
+`vercel.json` gọi `npm run build:vercel`: trang tĩnh lấy từ `dist`, còn `/api` và `/mcp` chạy trong một hàm (`server/vercel.ts`). Máy chủ thường vẫn dùng `npm run build` và `npm start`.
+
+- Khóa API và các biến ở `.env.example` nhập tại Vercel, Settings, Environment Variables, rồi deploy lại. Không đặt `NODE_ENV`, vì khi đó bước cài đặt bỏ qua công cụ build.
+- Mỗi lần gọi có thể rơi vào một máy khác nhau, nên cache và hàng đợi chỉ đáng tin khi đặt `AI_CACHE=firestore` cùng `FIREBASE_SERVICE_ACCOUNT`. Giới hạn lượt theo giờ chỉ tính trong từng máy.
+- Muốn đăng nhập Google, thêm tên miền Vercel vào Firebase, Authentication, Settings, Authorized domains.

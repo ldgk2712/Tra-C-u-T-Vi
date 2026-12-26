@@ -17,17 +17,19 @@ const CSP = [
   "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
 ].join('; ');
 
+export const SECURITY_HEADERS = {
+  'Content-Security-Policy': CSP,
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  // Đăng nhập Google mở cửa sổ riêng nên cần allow-popups.
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+};
+
 /** Phục vụ bản build. Tệp có mã băm được cache lâu dài, index.html thì không. */
 export function serveBuild(app: Express, dist: string) {
   app.use((_req, res, next) => {
-    res.set({
-      'Content-Security-Policy': CSP,
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-      // Đăng nhập Google mở cửa sổ riêng nên cần allow-popups.
-      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-    });
+    res.set(SECURITY_HEADERS);
     next();
   });
   app.use(compression());
