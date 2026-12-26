@@ -21,9 +21,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex justify-center md:bottom-8">
         {toast && (
-          <div className={`truot-vao pointer-events-auto flex max-w-lg items-center gap-3 rounded-lg py-2 pl-5 pr-2 text-sm font-medium shadow-2xl ${toast.tone === 'error' ? 'bg-loi text-white' : 'on-dem'}`}>
+          <div className={`truot-vao pointer-events-auto flex max-w-lg items-center gap-3 rounded-[2px] py-1.5 pl-5 pr-1.5 font-medium ${toast.tone === 'error' ? 'bg-loi text-white' : 'on-muc'}`}>
             <span>{toast.message}</span>
-            <button type="button" onClick={() => setToast(null)} aria-label="Đóng thông báo" className="grid size-10 shrink-0 place-items-center rounded-[4px] outline-offset-0 hover:bg-white/15">
+            <button type="button" onClick={() => setToast(null)} aria-label="Đóng thông báo" className="grid size-10 shrink-0 place-items-center outline-offset-0 hover:bg-white/15">
               <X size={18} aria-hidden="true" />
             </button>
           </div>

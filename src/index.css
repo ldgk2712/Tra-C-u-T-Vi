@@ -1,48 +1,29 @@
-@import "@fontsource/manuale/vietnamese-500.css";
-@import "@fontsource/manuale/latin-ext-500.css";
-@import "@fontsource/manuale/latin-500.css";
-@import "@fontsource/manuale/vietnamese-700.css";
-@import "@fontsource/manuale/latin-ext-700.css";
-@import "@fontsource/manuale/latin-700.css";
-@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
-@import "@fontsource/be-vietnam-pro/latin-ext-400.css";
-@import "@fontsource/be-vietnam-pro/latin-400.css";
-@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
-@import "@fontsource/be-vietnam-pro/latin-ext-500.css";
-@import "@fontsource/be-vietnam-pro/latin-500.css";
-@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
-@import "@fontsource/be-vietnam-pro/latin-ext-600.css";
-@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource-variable/encode-sans/wdth.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Token của hệ thiết kế "Tử Viên". Giải thích ở DESIGN.md. */
+/* Token của hệ thiết kế "Thiên văn đồ". Giải thích ở DESIGN.md. */
 @theme {
-  --font-serif: "Manuale", Georgia, serif;
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: "Encode Sans Variable", system-ui, sans-serif;
 
-  --color-nen: #e9eff0;
-  --color-mat: #fafcfc;
-  --color-muc: #1f1a29;
-  --color-muc-phu: #5a5566;
-  --color-ke: #b4c1c6;
-  --color-vien: #73818a;
-  --color-tim: #5e2d63;
-  --color-tim-dam: #47204b;
-  --color-tim-nhat: #efe4f0;
-  --color-dem: #1b1428;
-  --color-dem-nhat: #2a2139;
-  --color-dem-vien: #8f86a3;
-  --color-dem-chu: #eff3f4;
-  --color-dem-phu: #b9b2c7;
-  --color-tia: #d3a9d6;
-  --color-loi: #9b1c31;
+  --color-ngoc: #98c0ab;
+  --color-ngoc-dam: #7faa94;
+  --color-men: #f6faf4;
+  --color-lien: #d9eadf;
+  --color-ke: #b7ccbf;
+  --color-muc: #13211c;
+  --color-muc-phu: #35463e;
+  --color-son: #b92d1a;
+  --color-son-dam: #8f2012;
+  --color-tia: #ff6a4d;
+  --color-duong: #e2452b;
+  --color-loi: #8f1026;
 
-  --color-kim: #5c6773;
-  --color-moc: #1d6b4a;
-  --color-thuy: #1b4f8a;
-  --color-hoa: #b4262c;
-  --color-tho: #8a5a0b;
+  --color-kim: #56616b;
+  --color-moc: #13683f;
+  --color-thuy: #17509a;
+  --color-hoa: #b8261d;
+  --color-tho: #7f5508;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.4;
@@ -52,25 +33,28 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Tiêu đề: Encode Sans nặng và rộng, để chữ tự đứng thành mảng. */
+@utility chu-lon {
+  font-weight: 800;
+  font-stretch: 106%;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scrollbar-color: var(--color-vien) transparent;
+    scrollbar-color: var(--color-muc-phu) transparent;
   }
 
   body {
-    background-color: var(--color-nen);
+    background-color: var(--color-ngoc);
     color: var(--color-muc);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  h1, h2, h3, .font-serif {
-    font-family: var(--font-serif);
-    font-variant-ligatures: none;
-    font-variant-numeric: lining-nums;
   }
 
   h1, h2, h3 { text-wrap: balance; }
@@ -80,11 +64,11 @@
   button:not(:disabled), select, summary { cursor: pointer; }
 
   :focus-visible {
-    outline: 3px solid var(--color-tim);
+    outline: 3px solid var(--color-son);
     outline-offset: 2px;
   }
 
-  ::selection { background: var(--color-tim); color: #fff; }
+  ::selection { background: var(--color-muc); color: var(--color-men); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -97,66 +81,74 @@
 }
 
 @layer components {
-  /* Ngữ cảnh nền tối: đổi sắc ngũ hành sang bản sáng để giữ tương phản. */
-  .on-dem {
-    --color-kim: #c3ccd6;
-    --color-moc: #6cc79c;
-    --color-thuy: #7fb4f0;
-    --color-hoa: #ff8f87;
-    --color-tho: #e3b355;
-    background-color: var(--color-dem);
-    color: var(--color-dem-chu);
+  /* Nền mực: đổi sắc ngũ hành sang bản sáng để giữ tương phản. */
+  .on-muc {
+    --color-kim: #cfd8df;
+    --color-moc: #7fd3a4;
+    --color-thuy: #8fc0ff;
+    --color-hoa: #ff9d90;
+    --color-tho: #ecc062;
+    --color-muc-phu: #b9cabf;
+    background-color: var(--color-muc);
+    color: var(--color-men);
   }
-  .on-dem :focus-visible { outline-color: var(--color-tia); }
+  .on-muc :focus-visible, .on-muc:focus-visible { outline-color: var(--color-tia); }
 
-  .on-tim {
-    --color-kim: #dce2e8;
-    --color-moc: #9be0bd;
-    --color-thuy: #b5d4fa;
-    --color-hoa: #ffbdb7;
-    --color-tho: #f2cd84;
-    --color-muc: #fff;
-    --color-muc-phu: #e3d3e5;
-    --color-ke: #8a5b8f;
-    background-color: var(--color-tim);
-    color: #fff;
-  }
-
-  .khung { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: 1rem; }
+  .khung { width: 100%; max-width: 1480px; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 640px) { .khung { padding-inline: 1.5rem; } }
-  @media (min-width: 1200px) { .khung { padding-inline: 2.5rem; } }
+  @media (min-width: 1200px) { .khung { padding-inline: 1.75rem; } }
+
+  /* Các ô men ghép sát nhau, khe hở là nền ngọc. Mẫu ghép này dùng cho lá số, danh sách và bảng. */
+  .ghep { display: grid; gap: 3px; }
+
+  /* Trời sao xoay theo giờ sinh */
+  .xoay { transition: transform 900ms var(--ease-out); }
+  .ten-sao text {
+    font: 600 2.5px var(--font-sans);
+    text-anchor: middle;
+    fill: var(--color-men);
+    stroke: var(--color-muc);
+    stroke-width: 0.9px;
+    paint-order: stroke;
+  }
+  .ten-sao-narrow text { font-size: 5.6px; stroke-width: 1.8px; }
+  .ten-sao-wide { display: none; }
+  @container (min-width: 600px) {
+    .ten-sao-wide { display: block; }
+    .ten-sao-wide text { font-size: 3.4px; }
+    .ten-sao-narrow { display: none; }
+  }
+
+  @container (min-width: 840px) { .ten-sao-wide text { font-size: 2.6px; } }
+
+  /* Chữ đặt trên đường nối, viền bằng màu nền như nhãn trên bản đồ */
+  .nhan-dat { -webkit-text-stroke: 4px var(--color-ngoc); paint-order: stroke fill; }
 
   /* Bài luận giải */
   .bai-doc {
-    font-family: var(--font-serif);
-    font-variant-ligatures: none;
-    font-variant-numeric: lining-nums;
-    font-weight: 500;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
     line-height: 1.65;
-    color: var(--color-muc);
     max-width: 68ch;
     overflow-wrap: anywhere;
   }
   .bai-doc > * + * { margin-top: 0.9em; }
-  .bai-doc :is(h1, h2, h3, h4) { font-weight: 700; line-height: 1.25; margin-top: 1.7em; }
-  .bai-doc :is(h1, h2, h3, h4) { scroll-margin-top: 5.5rem; }
+  .bai-doc :is(h1, h2, h3, h4) { font-weight: 750; line-height: 1.25; margin-top: 1.7em; scroll-margin-top: 5rem; }
   .bai-doc > :first-child { margin-top: 0; }
   .bai-doc h1 { font-size: 1.75rem; }
   .bai-doc h2 { font-size: 1.5rem; }
-  .bai-doc h3 { font-size: 1.3125rem; }
-  .bai-doc h4 { font-size: 1.1875rem; }
+  .bai-doc h3 { font-size: 1.25rem; }
+  .bai-doc h4 { font-size: 1.125rem; }
   .bai-doc strong { font-weight: 700; }
   .bai-doc ul { list-style: disc; padding-left: 1.3em; }
   .bai-doc ol { list-style: decimal; padding-left: 1.4em; }
   .bai-doc li + li { margin-top: 0.4em; }
-  .bai-doc li::marker { color: var(--color-tim); }
+  .bai-doc li::marker { color: var(--color-son); }
   .bai-doc hr { border-color: var(--color-ke); margin-block: 2em; }
-  .bai-doc blockquote { padding: 0.75em 1em; background: var(--color-tim-nhat); }
-  .bai-doc a { color: var(--color-tim); text-decoration: underline; text-underline-offset: 3px; }
-  .bai-doc table { display: block; overflow-x: auto; font-family: var(--font-sans); font-size: 0.875rem; }
+  .bai-doc blockquote { padding: 0.75em 1em; background: var(--color-lien); }
+  .bai-doc a { color: var(--color-son); text-decoration: underline; text-underline-offset: 3px; }
+  .bai-doc table { display: block; overflow-x: auto; font-size: 0.9375rem; }
   .bai-doc :is(th, td) { padding: 0.5em 0.75em; border-bottom: 1px solid var(--color-ke); text-align: left; }
-  .bai-doc.gon { font-family: var(--font-sans); font-weight: 400; font-size: 0.9375rem; line-height: 1.6; }
+  .bai-doc.gon { font-size: 1rem; line-height: 1.6; }
   .bai-doc.gon :is(h1, h2, h3, h4) { font-size: 1.125rem; margin-top: 1.2em; }
 
   /* Đường tam hợp và xung chiếu tự vẽ khi chọn cung */

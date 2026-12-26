@@ -11,6 +11,7 @@ import { getSelfTopics } from '../data/selfTopics';
 import type { ReadingKind, Readings } from '../hooks/useReadings';
 import { palacePayload, readingPayload } from '../lib/aiPayload';
 import { BRANCHES, palaceName, type ChartData } from '../lib/chartView';
+import { birthMoment } from '../lib/sky';
 import { cn } from '../lib/utils';
 import { analyzeHolisticChart, analyzeTuVi, answerSelfUnderstandingCategory } from '../services/gemini';
 import { PalaceMap } from './PalaceMap';
@@ -54,9 +55,9 @@ const Waiting: React.FC<{ title: string }> = ({ title }) => {
   return (
     <div className="mt-6">
       <p role="status">AI đang đọc các sao và viết bài “{title}”…</p>
-      <p className="mt-1 text-sm tabular-nums text-muc-phu">{seconds >= 3 && `Đã chờ ${seconds} giây. `}Bạn có thể chuyển sang màn hình khác, bài viết sẽ vẫn được giữ lại.</p>
+      <p className="mt-1 tabular-nums text-muc-phu">{seconds >= 3 && `Đã chờ ${seconds} giây. `}Bạn có thể chuyển sang màn hình khác, bài viết sẽ vẫn được giữ lại.</p>
       <div className="dong-cho mt-8 max-w-[68ch] space-y-3" aria-hidden="true">
-        {[92, 100, 84, 96, 60].map((w) => <div key={w} className="h-4 bg-ke/60" style={{ width: `${w}%` }} />)}
+        {[92, 100, 84, 96, 60].map((w) => <div key={w} className="h-4 bg-lien" style={{ width: `${w}%` }} />)}
       </div>
     </div>
   );
@@ -64,6 +65,7 @@ const Waiting: React.FC<{ title: string }> = ({ title }) => {
 
 export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, target, onTarget, onCreate }) => {
   const { palaces, centralInfo: info } = chart;
+  const moment = birthMoment(info);
   const [group, setGroup] = useState<ReadingKind>(target?.kind ?? 'holistic');
   const [openCategory, setOpenCategory] = useState('');
   const articleRef = useRef<HTMLElement>(null);
@@ -143,8 +145,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
   if (info.isMock) {
     return (
       <div className="khung max-w-3xl py-12 md:py-20">
-        <h1 className="text-4xl font-bold leading-tight">Lá số mẫu không có luận giải</h1>
-        <p className="mt-3 text-muc-phu">AI chỉ viết bài cho lá số thật. Lập lá số của bạn để đọc luận giải toàn lá số, từng cung và từng chủ đề.</p>
+        <h1 className="chu-lon text-[2.5rem] md:text-[3.5rem]">Lá số mẫu không có luận giải</h1>
+        <p className="mt-5 max-w-[60ch] text-[1.0625rem]">AI chỉ viết bài cho lá số thật. Lập lá số của bạn để đọc luận giải toàn lá số, từng cung và từng chủ đề.</p>
         <Button className="mt-6" onClick={onCreate}>Lập lá số của bạn</Button>
       </div>
     );
@@ -156,47 +158,48 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
     const loading = readings.status(item.kind, item.key) === 'loading';
     return (
       <button type="button" aria-current={on ? 'true' : undefined} onClick={() => open(item, true)}
-        className={cn('flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-[0.9375rem] leading-snug transition-colors', on ? 'bg-tim-nhat font-semibold text-tim' : 'hover:bg-tim-nhat')}>
+        className={cn('flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left leading-snug transition-colors focus-visible:-outline-offset-3', on ? 'on-muc font-bold' : 'bg-men font-medium hover:bg-white')}>
         <span className="flex-1">{item.title}</span>
-        {loading && <span className="text-xs font-normal text-muc-phu">Đang viết…</span>}
-        {done && !loading && <span className="flex items-center gap-1 text-xs font-normal text-muc-phu"><Check size={14} aria-hidden="true" />Đã có bài</span>}
+        {loading && <span className="text-sm font-normal text-muc-phu">Đang viết…</span>}
+        {done && !loading && <span className="flex items-center gap-1 text-sm font-normal text-muc-phu"><Check size={14} aria-hidden="true" />Đã có bài</span>}
       </button>
     );
   };
 
   return (
-    <div className="khung pb-20 pt-6 md:pt-10 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14">
+    <div className="khung pb-12 pt-4 md:pt-6 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-10">
       {active && <h1 className="sr-only lg:hidden">Luận giải</h1>}
       <div className={cn('lg:block', active && 'hidden')}>
-        <h1 className="text-4xl font-bold leading-tight">Luận giải</h1>
-        <div role="group" aria-label="Loại luận giải" className="mt-5 grid grid-cols-2 gap-px border border-vien bg-vien">
+        <h1 className="chu-lon text-[2.5rem] md:text-[3.5rem]">Luận giải</h1>
+        <div role="group" aria-label="Loại luận giải" className="ghep mt-5 grid-cols-2 max-sm:-mx-4">
           {GROUPS.map((g) => (
             <button key={g.kind} type="button" aria-pressed={group === g.kind} onClick={() => setGroup(g.kind)}
-              className={cn('min-h-11 text-sm font-semibold transition-colors focus-visible:z-10', group === g.kind ? 'bg-tim text-white' : 'bg-mat hover:bg-tim-nhat')}>
+              className={cn('min-h-12 px-4 text-left font-semibold transition-colors focus-visible:z-10 focus-visible:-outline-offset-3', group === g.kind ? 'bg-muc font-bold text-men' : 'bg-men hover:bg-white')}>
               {g.label}
             </button>
           ))}
         </div>
 
-        <div className="mt-4 divide-y divide-ke border-y border-ke">
+        <div className="ghep mt-6 max-sm:-mx-4">
           {group === 'holistic' && listed.map((item) => (
-            <div key="h" className="py-4">
-              {!text && <p className="text-sm text-muc-phu">{item.covers}</p>}
-              {text && <p className="text-sm">Đang đọc bài toàn lá số.</p>}
+            <div key="h" className="max-sm:px-4">
+              {!text && <p>{item.covers}</p>}
+              {text && <p>Đang đọc bài toàn lá số.</p>}
               {!(active?.kind === 'holistic' && text) && <Button className="mt-4 w-full" disabled={readings.status('holistic') === 'loading'} onClick={() => open(item, true)}>
                 {readings.status('holistic') === 'loading' ? 'Đang viết…' : readings.text('holistic') ? 'Đọc bài đã có' : 'Luận giải toàn lá số'}
               </Button>}
             </div>
           ))}
           {group === 'palaces' && (
-            <div className="py-4">
+            <div>
               <PalaceMap
                 palaces={palaces}
                 selectedId={active?.kind === 'palaces' ? active.key : null}
                 onSelect={(id) => { const item = listed.find((i) => i.key === id); if (item) open(item, true); }}
                 noteOf={noteOf}
+                moment={moment}
               />
-              <p className="mt-3 text-sm text-muc-phu">Bấm một cung để AI viết bài. Bài có sẵn thì mở ra ngay.</p>
+              <p className="mt-3 max-sm:px-4">Bấm một cung để AI viết bài. Bài có sẵn thì mở ra ngay.</p>
             </div>
           )}
           {group === 'self' && listed.map((item) => <React.Fragment key={item.key}>{renderRow(item)}</React.Fragment>)}
@@ -204,11 +207,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
             const expanded = openCategory === c.id;
             return (
               <div key={c.id}>
-                <button type="button" aria-expanded={expanded} onClick={() => setOpenCategory(expanded ? '' : c.id)} className="flex min-h-12 w-full items-center gap-3 px-3 text-left text-[0.9375rem] font-semibold hover:bg-tim-nhat">
+                <button type="button" aria-expanded={expanded} onClick={() => setOpenCategory(expanded ? '' : c.id)} className="flex min-h-13 w-full items-center gap-3 bg-men px-4 text-left font-bold hover:bg-white focus-visible:-outline-offset-3">
                   <span className="flex-1">{c.title.replace(/^\d+\.\s*/, '')}</span>
                   <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" className={cn('text-muc-phu transition-transform', expanded && 'rotate-180')} />
                 </button>
-                {expanded && <div className="pb-2 pl-3">{listed.filter((i) => i.key.startsWith(`${c.id}-`)).map((item) => <React.Fragment key={item.key}>{renderRow(item)}</React.Fragment>)}</div>}
+                {expanded && <div className="ghep py-[3px] pl-4">{listed.filter((i) => i.key.startsWith(`${c.id}-`)).map((item) => <React.Fragment key={item.key}>{renderRow(item)}</React.Fragment>)}</div>}
               </div>
             );
           })}
@@ -216,38 +219,38 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
 
         {active && status !== 'loading' && headings.length > 2 && (
           <nav aria-label="Mục trong bài" className="sticky top-20 mt-8 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto lg:block">
-            <p className="text-sm font-semibold">Trong bài này</p>
+            <p className="font-bold">Trong bài này</p>
             <ul className="mt-1">
               {headings.map((h, i) => (
-                <li key={`${i}-${h}`}><button type="button" onClick={() => jumpTo(i)} className="min-h-9 w-full py-1.5 text-left text-sm leading-snug text-muc-phu hover:text-tim">{h}</button></li>
+                <li key={`${i}-${h}`}><button type="button" onClick={() => jumpTo(i)} className="min-h-9 w-full py-1.5 text-left text-[0.9375rem] leading-snug hover:underline">{h}</button></li>
               ))}
             </ul>
           </nav>
         )}
       </div>
 
-      <article ref={articleRef} tabIndex={-1} aria-label={active?.title ?? 'Bài luận giải'} className={cn('min-w-0 outline-none lg:block lg:border-l lg:border-ke lg:pl-14', !active && (group === 'holistic' ? 'max-lg:mt-10' : 'hidden'))}>
+      <article ref={articleRef} tabIndex={-1} aria-label={active?.title ?? 'Bài luận giải'} className={cn('min-w-0 outline-none lg:block', active && 'bg-men px-4 pb-12 pt-4 max-sm:-mx-4 md:px-10 md:pt-8 lg:px-14', !active && (group === 'holistic' ? 'max-lg:mt-10' : 'hidden'))}>
         {!active && (
-          <div className="max-w-3xl">
-            <h2 className="text-[1.75rem] font-bold leading-tight">Nên đọc trước</h2>
-            <ul className="mt-4 border-b border-ke">
+          <div>
+            <h2 className="chu-lon text-[2rem] lg:mt-3">Nên đọc trước</h2>
+            <ul className="ghep mt-4 max-sm:-mx-4">
               {suggestions.filter(({ item }) => item.kind !== 'holistic' || group !== 'holistic').map(({ item, why }) => (
-                <li key={item.title} className="border-t border-ke">
-                  <button type="button" onClick={() => open(item, true)} className="group w-full py-4 text-left">
-                    <span className="block font-serif text-[1.375rem] font-bold leading-tight group-hover:text-tim">{item.title}</span>
-                    <span className="mt-1 block text-sm text-muc-phu">{why}</span>
+                <li key={item.title}>
+                  <button type="button" onClick={() => open(item, true)} className="w-full bg-men px-5 py-4 text-left transition-colors hover:bg-white focus-visible:-outline-offset-3">
+                    <span className="block text-[1.375rem] font-bold leading-tight">{item.title}</span>
+                    <span className="mt-1 block">{why}</span>
                   </button>
                 </li>
               ))}
             </ul>
             {group !== 'palaces' && (
               <>
-                <h2 className="mt-12 text-[1.75rem] font-bold leading-tight">Hoặc chọn một cung</h2>
+                <h2 className="chu-lon mt-12 text-[2rem]">Hoặc chọn một cung</h2>
                 <PalaceMap
-                  className="mt-4 md:aspect-[2/1]" showStars palaces={palaces} onSelect={(id) => { const item = items.find((i) => i.kind === 'palaces' && i.key === id); if (item) open(item, true); }}
+                  className="mt-4 max-sm:-mx-4 max-sm:w-auto md:aspect-[2/1]" moment={moment} showStars palaces={palaces} onSelect={(id) => { const item = items.find((i) => i.kind === 'palaces' && i.key === id); if (item) open(item, true); }}
                   noteOf={noteOf}
                 >
-                  <p className="bg-dem px-2"><span className="block font-serif text-lg font-bold leading-tight [overflow-wrap:anywhere] md:text-2xl">{info.name}</span><span className="mt-1 block text-xs text-dem-phu md:text-sm">Bấm một cung để đọc</span></p>
+<p className="chu-lon text-base [overflow-wrap:anywhere] md:text-[1.75rem]">{info.name}</p>
                 </PalaceMap>
               </>
             )}
@@ -255,9 +258,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
         )}
         {active && (
           <>
-            <Button variant="text" className="-ml-2 mb-2 lg:hidden" onClick={() => onTarget(null)}><ArrowLeft size={17} aria-hidden="true" />Chọn bài khác</Button>
-            <h2 className="max-w-[24ch] text-4xl font-bold leading-[1.12] text-tim md:text-[2.75rem]">{active.title}</h2>
-            <p className="mt-2 max-w-[68ch] text-sm text-muc-phu">{active.covers}</p>
+            <Button variant="text" className="mb-1 lg:hidden" onClick={() => onTarget(null)}><ArrowLeft size={17} aria-hidden="true" />Chọn bài khác</Button>
+            <h2 className="chu-lon max-w-[24ch] text-[2.25rem] md:text-[3.25rem]">{active.title}</h2>
+            <p className="mt-3 max-w-[68ch] text-muc-phu">{active.covers}</p>
 
             {status === 'loading' && <Waiting title={active.title} />}
 
@@ -270,13 +273,13 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ chart, readings, targe
             {status !== 'loading' && text && (
               <>
                 {writtenFor && writtenFor !== info.viewYear && (
-                  <p className="mt-5 max-w-[68ch] bg-tim-nhat px-4 py-3 text-sm">
+                  <p className="mt-5 max-w-[68ch] bg-lien px-4 py-3">
                     Bài này viết cho năm xem {writtenFor}, còn lá số đang xem năm {info.viewYear}.{' '}
-                    <button type="button" className="font-semibold text-tim underline underline-offset-4" onClick={() => rewrite(active)}>{active.key.startsWith('tieu-van-') ? `Đọc tiểu vận ${info.viewYear}` : `Viết lại cho năm ${info.viewYear}`}</button>
+                    <button type="button" className="font-semibold text-son underline underline-offset-4" onClick={() => rewrite(active)}>{active.key.startsWith('tieu-van-') ? `Đọc tiểu vận ${info.viewYear}` : `Viết lại cho năm ${info.viewYear}`}</button>
                   </p>
                 )}
                 <div className="bai-doc mt-7"><Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{text}</Markdown></div>
-                <p className="mt-10 max-w-[68ch] border-t border-ke pt-4 text-sm text-muc-phu">Bài do AI viết từ các sao trên lá số, chỉ để tham khảo. Đừng dùng thay cho lời khuyên y tế, pháp lý hay tài chính.</p>
+                <p className="mt-12 max-w-[68ch] text-[0.9375rem] text-muc-phu">Bài do AI viết từ các sao trên lá số, chỉ để tham khảo. Đừng dùng thay cho lời khuyên y tế, pháp lý hay tài chính.</p>
               </>
             )}
 

@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download } from 'lucide-react';
-import { ELEMENT_NAME, ELEMENT_TEXT, mainStarText, palaceName, STATUS, yearCanChi, type ChartData } from '../lib/chartView';
+import { birthSummary, ELEMENT_NAME, ELEMENT_TEXT, mainStarText, palaceName, STATUS, titleCase, yearCanChi, type ChartData } from '../lib/chartView';
 import type { Element } from '../data/mockData';
 import { cn } from '../lib/utils';
 import { ChartBoard } from './ChartBoard';
+import { Magnitude } from './Magnitude';
 import { PalaceDetail } from './PalaceDetail';
+import { SkyNote } from './SkyNote';
 import { Button } from './ui/Button';
 import { useToast } from './ui/Toast';
 
@@ -25,6 +26,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
   const exportRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
   const { centralInfo: info, palaces } = chart;
+  const birth = birthSummary(info);
   const viewYear = parseInt(info.viewYear, 10);
 
   const thisYear = new Date().getFullYear();
@@ -44,7 +46,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
       await document.fonts.ready;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (!exportRef.current) throw new Error('missing export node');
-      const url = await toPng(exportRef.current, { pixelRatio: 2, backgroundColor: '#e9eff0' });
+      const url = await toPng(exportRef.current, { pixelRatio: 2, backgroundColor: '#98c0ab' });
       const link = document.createElement('a');
       link.download = `laso_${info.name}.png`;
       link.href = url;
@@ -58,59 +60,68 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, selectedId, onSelec
     }
   };
 
+  const facts = [
+    ['Âm lịch', birth.lunar], ['Giờ sinh', `${birth.hour}, giờ ${birth.hourBranch}`], ['Bản mệnh', info.menh], ['Cục', info.cuc],
+    ['Mệnh chủ', titleCase(info.menhChu)], ['Thân chủ', titleCase(info.thanChu)],
+    ['Âm dương', `${info.amDuong}, ${info.amDuongNghichLy.replace(/^Âm dương /, '')}`], ['Tuổi năm xem', `${info.age} tuổi, ${info.viewYearCanChi}`],
+  ];
+
   return (
-    <div className="khung pb-20 pt-5 md:pt-8">
+    <div className="khung pt-3 max-sm:px-0 md:pt-2">
       <h1 className="sr-only">Lá số của {info.name}</h1>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-10">
+      <div className="grid gap-[3px] xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
-          <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+          <ChartBoard chart={chart} selectedId={selectedId} onSelect={pick} showAnnualStars={showAnnual} />
+
+          <div className="mt-[3px] flex flex-wrap items-stretch gap-[3px] text-[0.9375rem]">
+            <label className="flex min-h-11 items-center gap-2 bg-men pl-3 font-medium">
               <span className="max-sm:sr-only">Năm xem</span>
-              <select value={viewYear} onChange={(e) => onYearChange(parseInt(e.target.value, 10))} className="h-10 rounded-[4px] border border-vien bg-mat px-2 text-sm font-semibold text-muc">
+              <select value={viewYear} onChange={(e) => onYearChange(parseInt(e.target.value, 10))} className="h-11 bg-men px-1 text-base font-bold text-muc focus-visible:-outline-offset-3">
                 {years.map((y) => <option key={y} value={y}>{y} {yearCanChi(y)}</option>)}
               </select>
             </label>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-              <input type="checkbox" checked={showAnnual} onChange={(e) => setShowAnnual(e.target.checked)} className="size-6 accent-tim" />
-              <span>Sao lưu</span>
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 bg-men px-3 font-medium hover:bg-white">
+              <input type="checkbox" checked={showAnnual} onChange={(e) => setShowAnnual(e.target.checked)} className="size-6 accent-muc" />
+              Sao lưu
             </label>
-            <Button variant="text" onClick={download} disabled={exporting} className="ml-auto">
-              <Download size={17} strokeWidth={1.75} aria-hidden="true" /><span>{exporting ? 'Đang tạo…' : 'Tải ảnh'}</span>
-            </Button>
+            <button type="button" onClick={download} disabled={exporting} className="min-h-11 flex-1 bg-men px-3 text-left font-medium hover:bg-white focus-visible:-outline-offset-3 sm:flex-none">{exporting ? 'Đang tạo…' : 'Tải ảnh'}</button>
           </div>
-          {showAnnual && !hasAnnual && <p className="mb-3 bg-tim-nhat px-3 py-2 text-sm">Chưa có dữ liệu sao lưu cho năm {info.viewYear}. Các sao khác trên lá số không bị ảnh hưởng.</p>}
+          {showAnnual && !hasAnnual && <p className="mt-[3px] bg-men px-3 py-2 text-[0.9375rem]">Chưa có dữ liệu sao lưu cho năm {info.viewYear}. Các sao khác trên lá số không bị ảnh hưởng.</p>}
 
-          <ChartBoard chart={chart} selectedId={selectedId} onSelect={pick} showAnnualStars={showAnnual} />
-
-          {/* Trên mobile, phần chi tiết nằm dưới bàn: thanh này đổi theo cung vừa chạm và dính đáy sau lần chạm đầu. */}
+          {/* Trên tablet, bàn cao hơn màn hình: thanh này đổi theo cung vừa chạm và dính đáy sau lần chạm đầu. */}
           {selected && (
-            <div className={cn('on-tim z-20 mt-4 flex items-center gap-3 py-2 pl-4 pr-2 lg:hidden', touched && 'max-md:sticky max-md:bottom-[calc(4.0625rem+env(safe-area-inset-bottom))]')}>
-              <p className="min-w-0 flex-1 text-sm leading-snug" aria-live="polite">
-                <span className="block font-serif text-lg font-bold leading-tight">{palaceName(selected)}</span>
-                <span className="block text-muc-phu">{mainStarText(selected)}</span>
-              </p>
-              <Button variant="light" className="px-4" onClick={() => document.getElementById('chi-tiet-cung')?.scrollIntoView()}>Xem chi tiết</Button>
+            <div className={cn('on-muc z-20 mt-[3px] hidden items-center gap-4 py-2 pl-4 pr-2 md:max-xl:flex', touched && 'sticky bottom-0')}>
+              <p className="min-w-0 flex-1" aria-live="polite"><strong className="text-lg font-bold">{palaceName(selected)}</strong> <span className="text-muc-phu">{mainStarText(selected)}</span></p>
+              <Button onClick={() => document.getElementById('chi-tiet-cung')?.scrollIntoView()}>Xem chi tiết</Button>
             </div>
           )}
-
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muc-phu">
-            <p>
-              Màu sao theo hành:{' '}
-              {(Object.keys(ELEMENT_NAME) as Element[]).map((e, i) => <React.Fragment key={e}>{i > 0 && ', '}<span className={cn('font-semibold', ELEMENT_TEXT[e])}>{ELEMENT_NAME[e]}</span></React.Fragment>)}
-            </p>
-            <p>{Object.entries(STATUS).map(([c, l]) => `${c} ${l}`).join(', ')}</p>
-            <p>Số gạch chân là đại vận hiện tại</p>
-          </div>
         </div>
 
         <PalaceDetail chart={chart} palaceId={selectedId} showAnnualStars={showAnnual} onSelect={onSelect} onRead={onRead} hasReading={hasReading(selectedId)} />
       </div>
 
+      <div className="grid gap-x-10 gap-y-8 pb-10 pt-8 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section aria-label="Cách đọc bàn">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 font-semibold">
+            {Object.entries(STATUS).map(([c, l]) => <li key={c} className="flex items-center gap-1.5"><Magnitude code={c} />{l} ({c})</li>)}
+          </ul>
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem]">Màu sao theo hành:
+            <span className="flex gap-3 bg-men px-2.5 font-bold">{(Object.keys(ELEMENT_NAME) as Element[]).map((e) => <span key={e} className={ELEMENT_TEXT[e]}>{ELEMENT_NAME[e]}</span>)}</span>
+          </p>
+          <p className="mt-3 max-w-[60ch] text-[0.9375rem]">Nét liền nối tam hợp, nét chấm nối cung xung chiếu. Tuổi nền đen là đại vận hiện tại. Tên sao in nghiêng là sao lưu của năm xem.</p>
+          <SkyNote info={info} className="mt-3 max-w-[60ch]" />
+        </section>
+        <dl className="flex flex-wrap content-start gap-x-6 gap-y-1 text-[1.0625rem]">
+          {facts.map(([label, value]) => <div key={label} className="flex flex-wrap gap-x-1.5"><dt>{label}</dt><dd className="font-bold">{value}</dd></div>)}
+        </dl>
+      </div>
+
       {exporting && createPortal(
         <div aria-hidden="true" inert className="fixed left-[-9999px] top-0">
-          <div ref={exportRef} className="w-[1200px] bg-nen px-6 pb-6 pt-8">
-            <ChartBoard chart={chart} selectedId={null} onSelect={() => {}} showAnnualStars={showAnnual} />
-            <p className="mt-5 text-sm text-muc-phu">AstroTuVi, lá số xem năm {info.viewYear}</p>
+          <div ref={exportRef} className="w-[1200px] bg-ngoc p-6">
+            <ChartBoard chart={chart} still selectedId={null} onSelect={() => {}} showAnnualStars={showAnnual} />
+            <p className="mt-4">{facts.map(([label, value]) => `${label}: ${value}`).join('. ')}.</p>
+            <p className="mt-1 font-bold">AstroTuVi, lá số xem năm {info.viewYear}</p>
           </div>
         </div>,
         document.body,

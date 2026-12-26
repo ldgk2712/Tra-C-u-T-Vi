@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { HOUR_OPTIONS } from '../data/hours';
+import { momentOf, nowMoment } from '../lib/sky';
 import { cn } from '../lib/utils';
-import { Rays } from './StarLines';
+import { StarMap } from './StarMap';
 import { Button } from './ui/Button';
 
 export interface BirthForm {
@@ -14,7 +15,8 @@ export interface BirthForm {
 
 type Errors = Partial<Record<'name' | 'date' | 'gender' | 'hour', string>>;
 
-const inputClass = 'h-11 w-full relative rounded-[4px] border bg-dem-nhat px-3 text-base lg:max-xl:px-2 text-dem-chu placeholder:text-dem-phu/80 focus-visible:outline-offset-0 disabled:opacity-60';
+const inputClass = 'h-12 w-full rounded-[2px] bg-men px-3 text-lg font-medium text-muc placeholder:font-normal placeholder:text-muc-phu lg:max-xl:px-2 focus-visible:outline-offset-0';
+const invalid = 'shadow-[inset_0_0_0_3px_var(--color-loi)]';
 
 function validateDate(day: string, month: string, year: string) {
   if (!day || !month || !year) return 'Nhập đủ ngày, tháng và năm sinh.';
@@ -29,11 +31,11 @@ function validateDate(day: string, month: string, year: string) {
 }
 
 const FieldError: React.FC<{ id: string; children?: string }> = ({ id, children }) =>
-  children ? <p id={id} className="relative mt-1.5 w-fit bg-dem pr-1.5 text-sm font-medium text-[#ffb3ad]">{children}</p> : null;
+  children ? <p id={id} className="mt-1.5 font-semibold leading-snug text-loi">{children}</p> : null;
 
 /**
  * Form lập lá số đặt trong chính bàn 12 cung: giờ sinh chọn ở 12 ô quanh Thiên Bàn.
- * Trên mobile, 12 ô xếp thành lưới bên dưới các trường còn lại.
+ * Trời sao phía trên xoay theo ngày giờ đang điền. Trên mobile, 12 ô xếp thành lưới bên dưới.
  */
 export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promise<void> }> = ({ onSubmit }) => {
   const formRef = useRef<HTMLFormElement>(null);
@@ -78,6 +80,9 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
   };
 
   const picked = HOUR_OPTIONS.find((h) => h.value === hour);
+  const moment = !validateDate(day, month, year)
+    ? momentOf(`${year}-${month}-${day}`, picked?.range ?? '11')
+    : nowMoment();
   const dateProps = { inputMode: 'numeric' as const, autoComplete: 'off', 'aria-invalid': !!errors.date, 'aria-describedby': errors.date ? 'date-error' : undefined };
 
   return (
@@ -86,29 +91,30 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
       noValidate
       onSubmit={submit}
       aria-label="Lập lá số"
-      className="grid grid-cols-4 gap-px border border-vien bg-vien md:grid-rows-[7rem_minmax(14rem,auto)_minmax(14rem,auto)_7rem]"
+      className="@container ghep grid-cols-4 max-sm:-mx-4 md:grid-rows-[6.5rem_auto_auto_6.5rem]"
     >
-      <div className="on-dem relative col-span-4 px-4 pb-6 pt-5 md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-2 md:flex md:flex-col md:justify-center md:px-6 md:pb-28 xl:px-12">
-        <Rays litId={picked?.id} className="hidden md:block" />
-        <label htmlFor="fullname" className="relative self-start bg-dem pr-1.5 text-sm font-medium">Họ và tên</label>
+      <div className="col-span-4 flex flex-col md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-2">
+        <StarMap flat moment={moment} className="min-h-44 flex-1 md:min-h-60" />
+        <div className="px-4 pb-6 pt-2 md:px-6 md:pb-24 xl:px-10">
+        <label htmlFor="fullname" className="block font-semibold">Họ và tên</label>
         <input
           id="fullname" name="fullname" data-field="name" autoComplete="name" spellCheck={false} maxLength={99}
           value={name} onChange={(e) => { setName(e.target.value); clear('name'); }}
           aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined}
-          className={cn(inputClass, 'mt-1.5', errors.name ? 'border-[#ffb3ad]' : 'border-dem-vien')}
+          className={cn(inputClass, 'mt-1', errors.name && invalid)}
         />
         <FieldError id="name-error">{errors.name}</FieldError>
 
         <fieldset className="mt-4">
-          <legend className="relative bg-dem pr-1.5 text-sm font-medium">Ngày sinh dương lịch</legend>
-          <div className="mt-1.5 grid grid-cols-[1fr_1.15fr_1.4fr] gap-2 lg:max-xl:gap-1.5">
+          <legend className="font-semibold">Ngày sinh dương lịch</legend>
+          <div className="mt-1 grid grid-cols-[1fr_1.15fr_1.4fr] gap-[3px]">
             {([
               ['Ngày', day, setDay, 2], ['Tháng', month, setMonth, 2], ['Năm', year, setYear, 4],
             ] as const).map(([label, value, set, max], i) => (
               <input
                 key={label} aria-label={`${label} sinh`} placeholder={label} data-field={i === 0 ? 'date' : undefined}
                 value={value} onChange={(e) => { set(digits(e.target.value, max)); clear('date'); }}
-                className={cn(inputClass, 'tabular-nums lg:max-xl:placeholder:text-[0.9375rem]', errors.date ? 'border-[#ffb3ad]' : 'border-dem-vien')}
+                className={cn(inputClass, 'tabular-nums', errors.date && invalid)}
                 {...dateProps}
               />
             ))}
@@ -117,15 +123,15 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
         </fieldset>
 
         <fieldset className="mt-4">
-          <legend className="relative bg-dem pr-1.5 text-sm font-medium">Giới tính</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2">
+          <legend className="font-semibold">Giới tính</legend>
+          <div className="mt-1 grid grid-cols-2 gap-[3px]">
             {[['Nam giới', 'Nam'], ['Nữ giới', 'Nữ']].map(([value, label], i) => (
               <label
                 key={value}
                 className={cn(
-                  'relative grid h-11 cursor-pointer place-items-center rounded-[4px] border text-base transition-colors has-focus-visible:outline-3 has-focus-visible:outline-tia',
-                  gender === value ? 'border-dem-chu bg-dem-chu font-semibold text-dem' : 'bg-dem-nhat hover:border-dem-chu',
-                  gender !== value && (errors.gender ? 'border-[#ffb3ad]' : 'border-dem-vien'),
+                  'grid h-12 cursor-pointer place-items-center rounded-[2px] text-lg transition-colors has-focus-visible:outline-3 has-focus-visible:outline-son',
+                  gender === value ? 'bg-muc font-bold text-men' : 'bg-men font-medium hover:bg-white',
+                  gender !== value && errors.gender && invalid,
                 )}
               >
                 <input type="radio" name="gender" value={value} checked={gender === value} data-field={i === 0 ? 'gender' : undefined}
@@ -137,11 +143,12 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
           <FieldError id="gender-error">{errors.gender}</FieldError>
         </fieldset>
 
-        <p className="relative mt-5 w-fit bg-dem pr-1.5 text-sm md:mt-4" aria-live="polite">
-          {errors.hour ? <span id="hour-error" className="font-medium text-[#ffb3ad]">{errors.hour}</span>
-            : picked ? <>Giờ sinh: <strong className="font-semibold">giờ {picked.name}</strong>, {picked.range}</>
+        <p className="mt-4 text-[1.0625rem]" aria-live="polite">
+          {errors.hour ? <span id="hour-error" className="font-semibold text-loi">{errors.hour}</span>
+            : picked ? <>Giờ sinh: <strong className="font-bold">giờ {picked.name}</strong>, {picked.range}</>
               : <><span className="md:hidden">Chọn giờ sinh bên dưới. Nếu chưa chắc, hãy hỏi người thân hoặc xem giấy khai sinh.</span><span className="hidden md:inline">Chọn giờ sinh ở 12 ô xung quanh.</span></>}
         </p>
+        </div>
       </div>
 
       <div role="radiogroup" aria-label="Giờ sinh" aria-describedby={errors.hour ? 'hour-error' : undefined} className="contents">
@@ -151,19 +158,19 @@ export const BirthBoard: React.FC<{ onSubmit: (data: BirthForm) => void | Promis
             style={{ '--r': row, '--c': col } as React.CSSProperties}
             className={cn(
               'relative flex min-h-16 min-w-0 cursor-pointer flex-col justify-center px-2.5 py-2 max-[359px]:px-1 transition-colors duration-150 has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 md:justify-between md:p-3.5 md:[grid-column:var(--c)] md:[grid-row:var(--r)]',
-              hour === value ? 'on-tim has-focus-visible:outline-white' : 'bg-mat hover:bg-tim-nhat has-focus-visible:outline-tim',
+              'bg-men hover:bg-white has-focus-visible:outline-son', hour === value && 'text-son shadow-[inset_0_0_0_4px_var(--color-son)]',
             )}
           >
             <input type="radio" name="hour" value={value} checked={hour === value} data-field={i === 0 ? 'hour' : undefined}
               onChange={() => { setHour(value); clear('hour'); }} className="sr-only" />
-            <span className="font-serif text-[1.375rem] font-bold leading-tight md:text-[1.75rem]">{branch}</span>
-            <span className="whitespace-nowrap text-xs tabular-nums text-muc-phu md:text-sm">{range}</span>
+            <span className="text-[1.375rem] font-bold leading-tight md:text-[2rem] md:font-extrabold">{branch}</span>
+            <span className="whitespace-nowrap text-xs tabular-nums text-muc-phu md:text-base">{range}</span>
           </label>
         ))}
       </div>
 
-      <div className="on-dem col-span-4 p-4 md:z-10 md:col-span-2 md:col-start-2 md:row-start-3 md:self-end md:bg-transparent md:px-6 md:pb-8 xl:px-12">
-        <Button type="submit" variant="light" disabled={submitting} className="min-h-12 w-full text-base">
+      <div className="col-span-4 px-4 pt-3 md:z-10 md:col-span-2 md:col-start-2 md:row-start-3 md:self-end md:px-6 md:pb-6 xl:px-10">
+        <Button type="submit" disabled={submitting} className="min-h-13 w-full text-lg">
           {submitting ? 'Đang lập lá số…' : 'Lập lá số'}
         </Button>
       </div>

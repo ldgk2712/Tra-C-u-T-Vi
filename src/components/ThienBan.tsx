@@ -1,37 +1,26 @@
 import React from 'react';
 import type { CentralInfo } from '../data/mockData';
-import { birthSummary, titleCase } from '../lib/chartView';
-import { Rays, RelationLines } from './StarLines';
+import { birthSummary } from '../lib/chartView';
+import { birthMoment } from '../lib/sky';
+import { cn } from '../lib/utils';
+import { RelationLines } from './StarLines';
+import { StarMap } from './StarMap';
 
-const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div>
-    <dt className="text-xs text-dem-phu">{label}</dt>
-    <dd className="text-sm font-medium leading-snug text-dem-chu">{children}</dd>
-  </div>
-);
-
-export const ThienBan: React.FC<{ info: CentralInfo; selectedId: string | null }> = ({ info, selectedId }) => {
+/** Giữa lá số: trời sao lúc sinh ở trên, người sinh ra đứng dưới đường chân trời. */
+export const ThienBan: React.FC<{ info: CentralInfo; selectedId: string | null; still?: boolean }> = ({ info, selectedId, still }) => {
   const birth = birthSummary(info);
 
   return (
-    <div className="on-dem relative flex size-full items-center justify-center overflow-hidden">
-      <Rays />
-      {selectedId && <RelationLines key={selectedId} id={selectedId} />}
-      {/* Khối chữ có viền tối nhòe ra ngoài để đường nối không cắt ngang tên */}
-      <div className="relative mx-3 my-6 max-w-[82%] bg-dem/90 text-center shadow-[0_0_12px_6px_rgb(27_20_40/0.9)] @min-[600px]:my-9 @min-[600px]:shadow-[0_0_16px_8px_rgb(27_20_40/0.9)]">
-        <p className="font-serif text-xl font-bold leading-tight [overflow-wrap:anywhere] @min-[600px]:text-[1.75rem] @min-[840px]:text-4xl">{info.name}</p>
-        <p className="mt-1.5 text-xs text-dem-phu @min-[600px]:text-sm">{birth.solar}, giờ {birth.hourBranch}</p>
-        <p className="mt-1 text-xs text-dem-phu @min-[600px]:hidden">{info.menh}<br />{info.cuc}</p>
-        <dl className="mx-auto mt-5 hidden grid-cols-2 gap-x-6 gap-y-3 text-left @min-[600px]:grid">
-          <Fact label="Âm lịch">{birth.lunar}</Fact>
-          <Fact label="Giờ sinh">{birth.hour}</Fact>
-          <Fact label="Bản mệnh">{info.menh}</Fact>
-          <Fact label="Cục">{info.cuc}</Fact>
-          <Fact label="Mệnh chủ">{titleCase(info.menhChu)}</Fact>
-          <Fact label="Thân chủ">{titleCase(info.thanChu)}</Fact>
-          <Fact label="Âm dương">{info.amDuong}, {info.amDuongNghichLy.replace(/^Âm dương /, '')}</Fact>
-          <Fact label="Năm xem">{info.viewYear} {info.viewYearCanChi}, {info.age}{'\u00a0'}tuổi</Fact>
-        </dl>
+    <div className="relative size-full overflow-hidden">
+      <StarMap moment={birthMoment(info)} still={still} className="absolute inset-0">
+        {selectedId && <RelationLines key={selectedId} id={selectedId} />}
+      </StarMap>
+      <div className="nhan-dat absolute inset-x-0 bottom-0 px-2 pb-2 text-center @min-[600px]:px-6 @min-[600px]:pb-4">
+        <p className={cn('chu-lon [overflow-wrap:anywhere]', info.name.length > 22 ? 'text-sm @min-[600px]:text-xl @min-[840px]:text-[1.75rem]' : 'text-[1.0625rem] @min-[600px]:text-[1.75rem] @min-[840px]:text-[2.25rem]')}>{info.name}</p>
+        <p className="mt-0.5 text-xs font-semibold leading-snug @min-[600px]:mt-1 @min-[600px]:text-sm @min-[840px]:text-[0.9375rem]">
+          {`${birth.solar}, giờ ${birth.hourBranch}`}
+          <span className="hidden @min-[600px]:inline"><br />{`${info.menh}, ${info.cuc}`}</span>
+        </p>
       </div>
     </div>
   );

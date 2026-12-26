@@ -28,10 +28,10 @@ export const Dialog: React.FC<DialogProps> = ({ title, onClose, children }) => {
       aria-labelledby="dialog-title"
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-mat p-0 text-muc shadow-2xl backdrop:bg-dem/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[2px] bg-men p-0 text-muc backdrop:bg-muc/75"
     >
       <div className="truot-vao p-6">
-        <h2 id="dialog-title" className="text-[1.75rem] font-bold leading-tight">{title}</h2>
+        <h2 id="dialog-title" className="chu-lon text-[1.75rem]">{title}</h2>
         {children}
       </div>
     </dialog>

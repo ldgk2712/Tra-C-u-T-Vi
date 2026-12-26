@@ -23,7 +23,7 @@ const SUGGESTIONS = [
 type Message = { role: 'user' | 'model'; text: string };
 
 const Bubble: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div data-msg className="ml-10 w-fit self-end rounded-lg bg-tim px-4 py-2.5 text-[0.9375rem] text-white [overflow-wrap:anywhere]">{children}</div>
+  <div data-msg className="ml-10 on-muc w-fit self-end px-4 py-2.5 [overflow-wrap:anywhere]">{children}</div>
 );
 
 interface ChatPanelProps {
@@ -93,13 +93,13 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
   const suggestions = showAll ? SUGGESTIONS : SUGGESTIONS.slice(0, 4);
 
   return createPortal(
-    <div role="dialog" aria-label="Hỏi AI về lá số" className="truot-vao fixed inset-0 z-50 flex flex-col bg-mat md:inset-y-0 md:left-auto md:right-0 md:w-[27rem] md:border-l md:border-vien md:shadow-2xl">
-      <div className="on-dem flex items-center gap-3 py-3 pl-5 pr-3">
+    <div role="dialog" aria-label="Hỏi AI về lá số" className="truot-vao fixed inset-0 z-50 flex flex-col bg-men md:inset-y-0 md:left-auto md:right-0 md:w-[28rem] md:border-l-[3px] md:border-ngoc">
+      <div className="on-muc flex items-center gap-3 py-3 pl-5 pr-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[1.375rem] font-bold leading-tight">Hỏi về lá số</h2>
-          <p className="truncate text-sm text-dem-phu">{chart.centralInfo.name}, năm xem {chart.centralInfo.viewYear}</p>
+          <h2 className="chu-lon text-[1.5rem]">Hỏi về lá số</h2>
+          <p className="truncate text-sm text-lien">{chart.centralInfo.name}, năm xem {chart.centralInfo.viewYear}</p>
         </div>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Đóng khung hỏi AI" className="grid size-11 place-items-center rounded-[4px] hover:bg-dem-nhat"><X size={22} strokeWidth={1.75} aria-hidden="true" /></button>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Đóng khung hỏi AI" className="grid size-11 place-items-center hover:bg-muc-phu/30"><X size={22} strokeWidth={1.75} aria-hidden="true" /></button>
       </div>
 
       <div ref={logRef} className="relative flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-5" role="log" tabIndex={0} aria-label="Nội dung trò chuyện" aria-live="polite">
@@ -107,24 +107,24 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
           <p>Lá số mẫu không hỏi AI được. Lập lá số của bạn ở trang chủ để đặt câu hỏi.</p>
         ) : empty ? (
           <>
-            <p className="text-muc-phu">AI đã có đủ 12 cung và các sao trên lá số này. Hỏi điều bạn đang băn khoăn, hoặc bắt đầu với một câu dưới đây.</p>
-            <ul className="border-b border-ke">
+            <p className="">AI đã có đủ 12 cung và các sao trên lá số này. Hỏi điều bạn đang băn khoăn, hoặc bắt đầu với một câu dưới đây.</p>
+            <ul className="ghep -mx-2">
               {suggestions.map((q) => (
-                <li key={q} className="border-t border-ke"><button type="button" onClick={() => void ask(q)} className="min-h-12 w-full py-2.5 text-left text-[0.9375rem] leading-snug hover:text-tim">{q}</button></li>
+                <li key={q}><button type="button" onClick={() => void ask(q)} className="min-h-12 w-full bg-lien px-3 py-3 text-left font-medium leading-snug hover:bg-ngoc focus-visible:-outline-offset-3">{q}</button></li>
               ))}
             </ul>
-            {!showAll && <Button variant="text" className="-ml-2 self-start" onClick={() => setShowAll(true)}>Thêm câu hỏi gợi ý</Button>}
+            {!showAll && <Button variant="text" className="self-start" onClick={() => setShowAll(true)}>Thêm câu hỏi gợi ý</Button>}
           </>
         ) : (
           <>
             {history.map((m, i) => (m.role === 'user'
               ? <Bubble key={i}>{m.text}</Bubble>
               : <div key={i} className="bai-doc gon"><Markdown remarkPlugins={[remarkGfm]}>{m.text}</Markdown></div>))}
-            {pending && <><Bubble>{pending}</Bubble><p role="status" className="text-sm text-muc-phu">AI đang đọc lá số và trả lời…</p></>}
+            {pending && <><Bubble>{pending}</Bubble><p role="status" className="text-muc-phu">AI đang đọc lá số và trả lời…</p></>}
             {error && (
               <>
                 <Bubble>{error.question}</Bubble>
-                <div role="alert" className="border border-loi p-4 text-sm">
+                <div role="alert" className="p-4 shadow-[inset_0_0_0_3px_var(--color-loi)]">
                   <p><strong className="font-semibold text-loi">Chưa trả lời được.</strong> {error.message}</p>
                   <Button variant="secondary" className="mt-3" onClick={() => void ask(error.question)}>Hỏi lại</Button>
                 </div>
@@ -135,15 +135,15 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chart, chartKey, open, onC
       </div>
 
       {!locked && (
-        <form onSubmit={(e) => { e.preventDefault(); void ask(draft); }} className="border-t border-ke p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <form onSubmit={(e) => { e.preventDefault(); void ask(draft); }} className="bg-lien p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex items-end gap-2">
             <textarea
               ref={inputRef} rows={1} value={draft} aria-label="Câu hỏi của bạn" placeholder="Nhập câu hỏi…"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(draft); } }}
-              className="field-sizing-content max-h-36 min-h-11 flex-1 resize-none rounded-[4px] border border-vien bg-white px-3 py-2.5 text-base leading-snug"
+              className="field-sizing-content max-h-36 min-h-11 flex-1 resize-none rounded-[2px] bg-white px-3 py-2.5 placeholder:text-muc-phu text-base leading-snug"
             />
-            <button type="submit" disabled={!!pending || !draft.trim()} aria-label="Gửi câu hỏi" className={cn('grid size-11 shrink-0 place-items-center rounded-[4px] bg-tim text-white hover:bg-tim-dam disabled:cursor-not-allowed disabled:bg-ke disabled:text-muc-phu')}>
+            <button type="submit" disabled={!!pending || !draft.trim()} aria-label="Gửi câu hỏi" className={cn('grid size-11 shrink-0 place-items-center rounded-[2px] bg-son text-white hover:bg-son-dam disabled:cursor-not-allowed disabled:bg-ke disabled:text-muc-phu')}>
               <ArrowUp size={20} aria-hidden="true" />
             </button>
           </div>

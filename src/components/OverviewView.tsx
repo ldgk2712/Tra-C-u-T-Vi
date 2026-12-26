@@ -1,11 +1,14 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { PALACE_MEANING, STAR_MEANING } from '../data/glossary';
+import type { Element } from '../data/mockData';
 import {
-  ageRange, birthSummary, ELEMENT_TEXT, findPalace, getDecades, mainStarText, palaceName, parseStar, STATUS, yearBranchId, type ChartData,
+  ageText, birthSummary, branchName, ELEMENT_NAME, ELEMENT_TEXT, elementOf, findPalace, getDecades, mainStarText, palaceName, parseStar, STATUS, yearBranchId, type ChartData,
 } from '../lib/chartView';
 import { cn } from '../lib/utils';
 import { ChartBoard } from './ChartBoard';
-import { ElementWheel } from './ElementWheel';
+import { LifeLine } from './LifeLine';
+import { Magnitude } from './Magnitude';
+import { SkyNote } from './SkyNote';
 import { Button } from './ui/Button';
 
 interface OverviewViewProps {
@@ -14,126 +17,143 @@ interface OverviewViewProps {
   onDecades: () => void;
   onReading: () => void;
   onChart: () => void;
-  onAsk: () => void;
   saveSlot?: React.ReactNode;
 }
 
-export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace, onDecades, onReading, onChart, onAsk, saveSlot }) => {
+const RELATION: Record<string, [string, string]> = {
+  'Cục sinh Bản Mệnh': ['Cục sinh bản mệnh', 'Hoàn cảnh nâng đỡ bạn, làm việc thường thuận hơn.'],
+  'Bản Mệnh sinh Cục': ['Bản mệnh sinh Cục', 'Bạn thường phải bỏ công sức ra trước cho hoàn cảnh quanh mình.'],
+  'Cục hòa Bản Mệnh': ['Cục hòa bản mệnh', 'Bạn và hoàn cảnh cùng nhịp, dễ hòa hợp với môi trường.'],
+  'Cục khắc Bản Mệnh': ['Cục khắc bản mệnh', 'Hoàn cảnh hay thử thách bạn, cần bền bỉ hơn.'],
+  'Bản Mệnh khắc Cục': ['Bản mệnh khắc Cục', 'Bạn phải chủ động chế ngự hoàn cảnh để đi lên.'],
+};
+const ELEMENT_BG: Record<Element, string> = { kim: 'bg-kim', moc: 'bg-moc', thuy: 'bg-thuy', hoa: 'bg-hoa', tho: 'bg-tho' };
+
+export const OverviewView: React.FC<OverviewViewProps> = ({ chart, onOpenPalace, onDecades, onReading, onChart, saveSlot }) => {
   const { palaces, centralInfo: info } = chart;
   const birth = birthSummary(info);
-  const menh = findPalace(palaces, 'Mệnh');
+  const menh = findPalace(palaces, 'Mệnh') ?? palaces[0];
   const than = palaces.find((p) => p.isThan);
   const decades = getDecades(chart);
   const decade = decades.find((d) => d.current);
   const yearPalace = palaces.find((p) => p.id === yearBranchId(parseInt(info.viewYear, 10)));
+  const [litId, setLitId] = useState(menh.id);
+  const lit = palaces.find((p) => p.id === litId) ?? menh;
+  const litName = palaceName(lit);
 
-  const anchors = [
-    menh && { id: menh.id, label: 'Bạn là ai', palace: menh, note: 'Cung Mệnh nói về tính cách và tố chất.' },
-    than && { id: than.id, label: 'Nửa đời sau nghiêng về', palace: than, note: `Thân an tại cung ${palaceName(than)}.` },
-    decade && { id: decade.palace.id, label: 'Mười năm này', palace: decade.palace, note: `Đại vận ${ageRange(decade.palace)} tuổi, đến hết năm ${decade.fromYear + 9}.` },
-    yearPalace && { id: yearPalace.id, label: `Năm ${info.viewYear} ${info.viewYearCanChi}`, palace: yearPalace, note: yearPalace === menh ? 'Lưu Thái Tuế đóng tại cung Mệnh: năm nay nổi bật nhất là chuyện của chính bạn.' : 'Cung có Lưu Thái Tuế, nơi chuyện trong năm dễ lộ rõ.' },
-  ].filter((a) => !!a);
+  const why = [
+    lit === than && 'Thân an tại đây nên cung này rõ dần từ trung vận.',
+    lit === decade?.palace && `Bạn đi qua cung này từ ${ageText(lit)} tuổi, đến hết năm ${decade.fromYear + 9}.`,
+    lit === yearPalace && `Lưu Thái Tuế năm ${info.viewYear} đóng tại đây, chuyện trong năm dễ lộ rõ ở mặt này.`,
+  ].filter(Boolean).join(' ');
+
+  const pick = (palace: typeof menh | undefined) => palace && (
+    <button type="button" aria-pressed={palace.id === litId} onClick={() => setLitId(palace.id)}
+      className={cn('py-1 underline decoration-[3px] underline-offset-[6px] transition-colors [font:inherit] [font-stretch:inherit]', palace.id === litId ? 'text-son-dam decoration-son' : 'decoration-muc/40 hover:decoration-son')}>
+      {palaceName(palace)}
+    </button>
+  );
 
   const byStatus = Object.entries(STATUS).map(([code, label]) => ({
     code, label,
     stars: palaces.flatMap((p) => p.mainStars.map((s) => ({ ...parseStar(s), palace: p }))).filter((s) => s.code === code),
   }));
+  const fromMenh = info.cucMenhRelation.startsWith('Bản Mệnh');
+  const source = / (sinh|khắc) /.test(info.cucMenhRelation) ? { fromMenh, element: elementOf(fromMenh ? info.menh : info.cuc) } : null;
+  const [relation, relationNote] = RELATION[info.cucMenhRelation] ?? ['Chưa xác định quan hệ Cục và Mệnh', ''];
 
   return (
-    <div className="khung pb-20 pt-6 md:pt-10">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0">
-          <h1 className="text-[2.5rem] font-bold leading-[1.08] [overflow-wrap:anywhere] md:text-[3.25rem]">{info.name}</h1>
-          <p className="mt-2 text-muc-phu">
-            Sinh {birth.solar} dương lịch, {birth.lunar} âm lịch, giờ {birth.hourBranch}. {info.amDuong}, {info.age} tuổi âm vào năm {info.viewYear}.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Button onClick={onReading}>Đọc luận giải</Button>
-          {saveSlot}
-        </div>
-      </header>
-
-      <section aria-label="Bốn điểm chính của lá số" className="mt-8 grid grid-cols-2 border-y border-ke xl:grid-cols-4">
-        {anchors.map((a, i) => (
-          <button
-            key={a.label} type="button" onClick={() => onOpenPalace(a.id)}
-            className={cn(
-              'group flex min-w-0 flex-col items-start border-ke py-4 pr-3 text-left focus-visible:z-10 sm:py-5 sm:pr-5',
-              i % 2 === 1 && 'border-l pl-3 sm:pl-5', i > 1 && 'border-t xl:border-t-0', i === 2 && 'xl:border-l xl:pl-5',
-            )}
-          >
-            <span className="text-sm text-muc-phu">{a.label}</span>
-            <span className="mt-1 font-serif text-2xl font-bold leading-tight group-hover:text-tim sm:text-[1.75rem]">{palaceName(a.palace)}</span>
-            <span className="mt-0.5 font-medium">{mainStarText(a.palace)}</span>
-            <span className="mt-1.5 text-sm text-muc-phu">{a.note}</span>
-          </button>
-        ))}
-      </section>
-
-      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-x-14 xl:grid-rows-[auto_1fr]">
-        <section aria-labelledby="mini-title" className="xl:row-span-2">
-          <div className="mb-4 flex min-h-11 items-center justify-between gap-4">
-            <h2 id="mini-title" className="text-[1.75rem] font-bold leading-tight">Lá số 12 cung</h2>
-            <Button variant="text" onClick={onChart}>Mở lá số đầy đủ <ArrowRight size={16} aria-hidden="true" /></Button>
+    <>
+      <div className="khung pt-3 md:pt-2">
+        <h1 className="sr-only">Tổng quan lá số của {info.name}</h1>
+        <div className="grid gap-x-10 gap-y-7 xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="min-w-0 max-sm:-mx-4">
+            <ChartBoard chart={chart} selectedId={litId} onSelect={setLitId} />
           </div>
-          <ChartBoard chart={chart} selectedId={menh?.id ?? null} onSelect={onOpenPalace} />
-          <p className="mt-4 text-sm text-muc-phu">Đường nối cho thấy cung Mệnh cùng hai cung tam hợp và cung đối diện. Bấm một cung để xem chi tiết.</p>
-        </section>
 
-          <section aria-labelledby="element-title">
-            <h2 id="element-title" className="mb-4 flex min-h-11 items-center text-[1.75rem] font-bold leading-tight">Bản mệnh và Cục</h2>
-            <ElementWheel info={info} />
-          </section>
+          <div className="flex min-w-0 flex-col items-start gap-7">
+            <p className="chu-lon text-[1.875rem] leading-[1.28] md:text-[2.75rem] md:leading-[1.22]">
+              Cung {pick(menh)} {menh.mainStars.length ? `có ${mainStarText(menh).replace(', ', ' và ')}` : 'không có chính tinh'}.
+              {than && than !== menh && <> Nửa đời sau nghiêng về <span className="whitespace-nowrap">{pick(than)}.</span></>}
+              {than === menh && ' Thân cũng an tại đây.'}
+              {decade && <> Mười năm này đi qua <span className="whitespace-nowrap">{decade.palace === menh ? 'chính cung đó' : pick(decade.palace)}.</span></>}
+            </p>
 
-          <section aria-labelledby="status-title" className="lg:col-span-2 xl:col-span-1">
-            <h2 id="status-title" className="text-[1.75rem] font-bold leading-tight">14 chính tinh đang mạnh hay yếu</h2>
-            <p className="mt-1.5 text-sm text-muc-phu">Miếu là sáng nhất, Hãm là tối nhất. Bấm tên sao để mở cung chứa sao đó.</p>
-            <dl className="mt-3">
-              {byStatus.map(({ code, label, stars }) => (
-                <div key={code} className="grid grid-cols-[4.5rem_1fr] items-baseline border-t border-ke">
-                  <dt className="py-2.5 text-sm font-semibold">{label} <span className="font-normal text-muc-phu">{code}</span></dt>
-                  <dd className="flex flex-wrap gap-x-4">
-                    {stars.length === 0 && <span className="py-2.5 text-sm text-muc-phu">Không có sao nào</span>}
-                    {stars.map((s) => (
-                      <button key={s.name} type="button" onClick={() => onOpenPalace(s.palace.id)} aria-label={`${s.name}, cung ${palaceName(s.palace)}`}
-                        className={cn('min-h-11 font-serif text-lg font-bold underline-offset-4 hover:underline', ELEMENT_TEXT[s.element])}>
-                        {s.name}
-                      </button>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+            <div className="w-full bg-men p-5 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4" aria-live="polite">
+              <h2 className="chu-lon text-2xl">{litName} tại {branchName(lit.id)}</h2>
+              <p className="mt-2 text-[1.0625rem]">{PALACE_MEANING[litName]} {why}</p>
+              {lit.mainStars.map((star) => {
+                const s = parseStar(star);
+                return <p key={s.name} className="mt-2 text-[1.0625rem]"><strong className={cn('font-bold', ELEMENT_TEXT[s.element])}>{s.name}.</strong> {STAR_MEANING[s.name]}</p>;
+              })}
+              <Button variant="text" className="mt-1" onClick={() => onOpenPalace(lit.id)}>Xem mọi sao trong cung {litName}</Button>
+            </div>
+
+            <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-1">
+              <Button className="max-sm:w-full" onClick={onReading}>Đọc luận giải</Button>
+              <Button variant="text" onClick={onChart}>Mở lá số đầy đủ</Button>
+              {saveSlot}
+            </div>
+          </div>
+        </div>
+        <SkyNote info={info} className="mt-4" />
       </div>
 
-      <section className="mt-14" aria-labelledby="ruler-title">
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <h2 id="ruler-title" className="text-[1.75rem] font-bold leading-tight">Bạn đang ở đâu trên đường đời</h2>
-          <Button variant="text" onClick={onDecades}>Xem 12 đại vận <ArrowRight size={16} aria-hidden="true" /></Button>
+      <section className="khung mt-16 md:mt-24" aria-labelledby="life-title">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <h2 id="life-title" className="chu-lon text-[2rem] md:text-[2.75rem]">{decade ? `Bạn đang ở chặng thứ ${decades.indexOf(decade) + 1} trong 12 chặng` : '12 chặng của đời người'}</h2>
+          <Button variant="text" onClick={onDecades}>Xem từng đại vận</Button>
         </div>
-        <ol className="grid grid-cols-3 gap-px border border-vien bg-vien sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12">
-          {decades.map((d) => (
-            <li key={d.palace.id} aria-current={d.current ? 'step' : undefined} className={cn('min-w-0 px-2 py-2.5 lg:max-xl:px-1.5', d.current ? 'on-tim' : d.past ? 'bg-[#d9e1e3]' : 'bg-mat')}>
-              <span className="block text-sm font-semibold tabular-nums">{ageRange(d.palace)}</span>
-              <span className={cn('block text-sm lg:max-xl:text-[13px]', d.current ? 'text-white' : 'text-muc-phu')}>{palaceName(d.palace)}</span>
-            </li>
-          ))}
-        </ol>
-        {!decade && <p className="mt-2 text-sm text-muc-phu">Ở tuổi {info.age} (năm {info.viewYear}), lá số chưa bước vào đại vận đầu tiên.</p>}
+        <LifeLine decades={decades} age={parseInt(info.age, 10)} onOpen={onOpenPalace} />
+        {!decade && <p className="mt-3">Ở tuổi {info.age} (năm {info.viewYear}), lá số chưa bước vào đại vận đầu tiên.</p>}
       </section>
 
-      <section className="on-dem mt-14 flex flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between md:px-10">
-        <div className="max-w-xl">
-          <h2 className="text-[1.75rem] font-bold leading-tight">Đọc lời giải cho lá số này</h2>
-          <p className="mt-2 text-dem-phu">AI viết bài dựa trên đúng các sao trong 12 cung: toàn lá số, từng cung, tám chủ đề đời sống, hoặc câu hỏi riêng của bạn.</p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button variant="light" onClick={onReading}>Đọc luận giải</Button>
-          <Button variant="secondary" className="border-dem-vien bg-transparent text-dem-chu hover:border-white hover:text-white" onClick={onAsk}>Hỏi AI</Button>
+      <section className="on-muc mt-16 py-12 md:mt-24 md:py-20" aria-labelledby="status-title">
+        <div className="khung">
+          <h2 id="status-title" className="chu-lon max-w-[18ch] text-[2rem] md:text-[2.75rem]">14 chính tinh của bạn sáng đến đâu</h2>
+          <p className="mt-3 max-w-[60ch] text-[1.0625rem] text-lien">Cùng một ngôi sao, đóng ở cung hợp thì sáng (Miếu), đóng ở cung không hợp thì tối (Hãm). Bấm tên sao để mở cung chứa nó.</p>
+          <dl className="mt-10 grid gap-x-8 gap-y-7 md:grid-cols-5">
+            {byStatus.map(({ code, label, stars }) => (
+              <div key={code} className="grid grid-cols-[6.5rem_1fr] items-start gap-x-3 md:block">
+                <dt className="flex items-center gap-2.5 text-lg font-bold max-md:min-h-11 md:flex-col md:items-start md:gap-4"><Magnitude code={code} className="size-6 md:size-11" />{label}</dt>
+                <dd className="grid grid-cols-2 gap-x-3 md:mt-2 md:block">
+                  {stars.length === 0 && <span className="col-span-2 flex min-h-11 items-center text-muc-phu">Không có sao nào</span>}
+                  {stars.map((s) => (
+                    <button key={s.name} type="button" onClick={() => onOpenPalace(s.palace.id)}
+                      className="group block min-h-11 py-1.5 text-left leading-snug">
+                      <span className={cn('block text-xl font-bold group-hover:underline group-hover:underline-offset-4', ELEMENT_TEXT[s.element])}>{s.name}</span>
+                      <span className="block text-sm text-muc-phu">cung {palaceName(s.palace)}</span>
+                    </button>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
-    </div>
+
+      <section className="khung grid gap-x-10 gap-y-6 py-16 md:py-24 lg:grid-cols-2 lg:items-center" aria-labelledby="element-title">
+        <div>
+          <h2 id="element-title" className="chu-lon text-[2rem] md:text-[2.75rem]">{relation}</h2>
+          <p className="mt-3 max-w-[46ch] text-[1.0625rem]">{relationNote} Bản mệnh là con người bạn, Cục là hoàn cảnh bạn sống trong đó.</p>
+          <p className="mt-3 max-w-[46ch] text-[1.0625rem]">{info.amDuong}, sinh {birth.lunar} âm lịch, {info.age} tuổi âm vào năm {info.viewYear}.</p>
+        </div>
+        <div className="relative grid grid-cols-2 max-sm:-mx-4">
+          {[['Bản mệnh', info.menh], ['Cục', info.cuc]].map(([label, value]) => {
+            const element = elementOf(value);
+            return (
+              <div key={label} className={cn('flex min-h-44 min-w-0 flex-col justify-between p-4 text-white md:min-h-56 md:p-6', label === 'Cục' ? 'pl-10 md:pl-14' : 'pr-10', element ? ELEMENT_BG[element] : 'bg-muc')}>
+                <p className="text-lg font-semibold">{label}</p>
+                <p><span className="chu-lon block text-[3rem] leading-none md:text-[4.5rem]">{element && ELEMENT_NAME[element]}</span><span className="mt-2 block font-semibold md:text-lg">{value}</span></p>
+              </div>
+            );
+          })}
+          {/* Mũi nhọn chỉ chiều sinh hoặc khắc giữa hai hành */}
+          {source && (
+            <span aria-hidden="true" className={cn('absolute left-1/2 top-1/2 h-16 w-8 -translate-y-1/2', source.fromMenh ? '[clip-path:polygon(0_0,100%_50%,0_100%)]' : '-translate-x-full [clip-path:polygon(100%_0,0_50%,100%_100%)]', source.element && ELEMENT_BG[source.element])} />
+          )}
+        </div>
+      </section>
+    </>
   );
 };

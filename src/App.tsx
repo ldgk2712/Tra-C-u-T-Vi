@@ -186,9 +186,9 @@ function App() {
   );
 
   const saveSlot = info && !info.isMock && (
-    info.docId ? <p className="text-sm text-muc-phu">Đã lưu vào hồ sơ</p>
-      : user ? <Button variant="secondary" disabled={saving} onClick={() => open && void save(open, readings.analyses)}>{saving ? 'Đang lưu…' : 'Lưu lá số'}</Button>
-        : !authLoading && <Button variant="secondary" onClick={signIn} disabled={signingIn}>Đăng nhập để lưu lá số</Button>
+    info.docId ? <p className="font-medium">Đã lưu vào hồ sơ</p>
+      : user ? <Button variant="text" disabled={saving} onClick={() => open && void save(open, readings.analyses)}>{saving ? 'Đang lưu…' : 'Lưu lá số'}</Button>
+        : !authLoading && <Button variant="text" onClick={signIn} disabled={signingIn}>Đăng nhập để lưu lá số</Button>
   );
 
   let page: React.ReactNode;
@@ -202,18 +202,18 @@ function App() {
     page = (
       <div className="khung grid gap-10 py-10 md:grid-cols-2 md:items-center md:py-16 lg:gap-16">
         <div className="max-w-xl">
-          <h1 className="text-[2.5rem] font-bold leading-[1.08] md:text-[3.25rem]">Chưa có lá số nào đang mở</h1>
-          <p className="mt-4 text-muc-phu">Lập lá số mới từ ngày giờ sinh, hoặc mở lại lá số đã lưu trong hồ sơ.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <h1 className="chu-lon text-[2.5rem] md:text-[3.5rem]">Chưa có lá số nào đang mở</h1>
+          <p className="mt-5 text-[1.0625rem]">Lập lá số mới từ ngày giờ sinh, hoặc mở lại lá số đã lưu trong hồ sơ.</p>
+          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2">
             <Button onClick={() => navigate('home')}>Lập lá số</Button>
-            <Button variant="secondary" onClick={() => navigate('profiles')}>Mở hồ sơ</Button>
+            <Button variant="text" onClick={() => navigate('profiles')}>Mở hồ sơ</Button>
           </div>
         </div>
         <PalaceMap />
       </div>
     );
   } else if (view === 'overview') {
-    page = <OverviewView chart={chart} saveSlot={saveSlot} onOpenPalace={openPalace} onChart={() => navigate('chart')} onDecades={() => navigate('decades')} onReading={() => openReading(null)} onAsk={() => setChatOpen(true)} />;
+    page = <OverviewView chart={chart} saveSlot={saveSlot} onOpenPalace={openPalace} onChart={() => navigate('chart')} onDecades={() => navigate('decades')} onReading={() => openReading(null)} />;
   } else if (view === 'chart') {
     page = <ChartView chart={chart} selectedId={activeId} onSelect={setSelectedId} onYearChange={changeYear} onRead={(id) => openReading({ kind: 'palaces', key: id, start: true })} hasReading={(id) => !!readings.text('palaces', id)} />;
   } else if (view === 'decades') {
