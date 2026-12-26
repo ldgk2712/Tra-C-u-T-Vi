@@ -1,0 +1,33 @@
+import React, { useEffect, useRef } from 'react';
+
+interface DialogProps {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}
+
+/** Hộp thoại dựa trên <dialog> của trình duyệt: tự giữ focus và đóng bằng Escape. */
+export const Dialog: React.FC<DialogProps> = ({ title, onClose, children }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-title"
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-mat p-0 text-muc shadow-2xl backdrop:bg-dem/60"
+    >
+      <div className="truot-vao p-6">
+        <h2 id="dialog-title" className="text-[1.75rem] font-bold leading-tight">{title}</h2>
+        {children}
+      </div>
+    </dialog>
+  );
+};

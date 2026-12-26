@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { PALACE_MEANING } from '../data/glossary';
+import { ageRange, branchName, getDecades, mainStarText, palaceName, yearBranchId, yearCanChi, type ChartData, type Decade } from '../lib/chartView';
+import { cn } from '../lib/utils';
+import { Button } from './ui/Button';
+
+interface DecadesViewProps {
+  chart: ChartData;
+  onOpenPalace: (id: string) => void;
+  onOpenYear: (year: number, palaceId: string) => void;
+  onRead: () => void;
+}
+
+const counts = (d: Decade) => ({ good: d.palace.goodStars.length, bad: d.palace.badStars.length });
+
+export const DecadesView: React.FC<DecadesViewProps> = ({ chart, onOpenPalace, onOpenYear, onRead }) => {
+  const decades = getDecades(chart);
+  const info = chart.centralInfo;
+  const now = decades.find((d) => d.current);
+  const [pickedId, setPickedId] = useState((now ?? decades[0]).palace.id);
+  const picked = decades.find((d) => d.palace.id === pickedId) ?? decades[0];
+  const max = Math.max(...decades.flatMap((d) => [counts(d).good, counts(d).bad]), 1);
+  const viewYear = parseInt(info.viewYear, 10);
+  const name = palaceName(picked.palace);
+
+  return (
+    <div className="khung pb-20 pt-6 md:pt-10">
+      <h1 className="text-[2.5rem] font-bold leading-[1.08] md:text-[3.25rem]">12 đại vận</h1>
+      <p className="mt-3 max-w-2xl text-muc-phu">
+        Mỗi đại vận dài 10 năm và đi qua một cung. {now ? `Ở tuổi ${info.age}, bạn đang ở đại vận thứ ${decades.indexOf(now) + 1}, cung ${palaceName(now.palace)}.` : `Ở tuổi ${info.age}, lá số chưa bước vào đại vận nào.`}
+      </p>
+
+      <figure className="mt-8">
+        <figcaption className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muc-phu">
+          <span className="inline-flex items-center gap-2"><span className="size-3 bg-tim" />Số cát tinh</span>
+          <span className="inline-flex items-center gap-2"><span className="size-3 border border-muc bg-[repeating-linear-gradient(45deg,var(--color-muc)_0_1.5px,transparent_1.5px_4px)]" />Số sát tinh, bại tinh</span>
+          <span>Đây là số sao trong cung, không phải điểm tốt xấu.</span>
+        </figcaption>
+
+        <div role="group" aria-label="Chọn đại vận" className="grid gap-px border border-vien bg-vien lg:grid-cols-12">
+          {decades.map((d) => {
+            const { good, bad } = counts(d);
+            const active = d.palace.id === picked.palace.id;
+            return (
+              <button
+                key={d.palace.id} type="button" aria-pressed={active} onClick={() => setPickedId(d.palace.id)}
+                aria-label={`${ageRange(d.palace)} tuổi, cung ${palaceName(d.palace)}, ${mainStarText(d.palace)}, ${good} cát tinh, ${bad} sát bại tinh${d.current ? ', đại vận hiện tại' : ''}`}
+                className={cn(
+                  'grid min-w-0 grid-cols-[5.25rem_1fr] items-center gap-x-3 px-3 py-2.5 text-left transition-colors focus-visible:z-10 focus-visible:-outline-offset-3 lg:flex lg:flex-col lg:items-stretch lg:px-2 lg:py-3',
+                  active ? 'bg-tim-nhat' : 'bg-mat hover:bg-[#f0ebf2]',
+                )}
+              >
+                <span className="lg:order-2 lg:mt-3">
+                  <span className="block text-sm font-semibold tabular-nums">{ageRange(d.palace)}</span>
+                  <span className="block text-xs tabular-nums text-muc-phu">{d.fromYear}–{d.fromYear + 9}</span>
+                </span>
+                <span className="min-w-0 lg:order-3 lg:mt-1.5 lg:min-h-[4.75rem]">
+                  <span className="flex flex-wrap items-baseline gap-x-2 font-serif text-lg font-bold leading-tight">
+                    {palaceName(d.palace)}
+                    {d.current && <span className="rounded-[2px] bg-tim px-1.5 font-sans text-xs font-semibold leading-[1.6] text-white">Hiện tại</span>}
+                  </span>
+                  <span className="block text-xs text-muc-phu">{mainStarText(d.palace)}</span>
+                </span>
+
+                {/* Mobile: hai thanh ngang */}
+                <span className="col-span-2 mt-2 flex flex-col gap-1 lg:hidden" aria-hidden="true">
+                  <span className="flex items-center gap-2 text-xs tabular-nums"><span className="h-2 bg-tim" style={{ width: `${(good / max) * 85}%` }} />{good}</span>
+                  <span className="flex items-center gap-2 text-xs tabular-nums"><span className="h-2 border border-muc bg-[repeating-linear-gradient(45deg,var(--color-muc)_0_1.5px,transparent_1.5px_4px)]" style={{ width: `${(bad / max) * 85}%` }} />{bad}</span>
+                </span>
+
+                {/* Desktop: cột đối xứng qua trục */}
+                <span className="hidden lg:order-1 lg:flex lg:flex-col" aria-hidden="true">
+                  <span className="flex h-28 flex-col items-center justify-end text-xs font-semibold tabular-nums">
+                    {good}<span className="mt-1 w-7 bg-tim" style={{ height: `${(good / max) * 5.25}rem` }} />
+                  </span>
+                  <span className="flex h-28 flex-col items-center border-t border-muc text-xs font-semibold tabular-nums">
+                    <span className="mb-1 w-7 border border-t-0 border-muc bg-[repeating-linear-gradient(45deg,var(--color-muc)_0_1.5px,transparent_1.5px_4px)]" style={{ height: `${(bad / max) * 5.25}rem` }} />{bad}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </figure>
+
+      <section aria-labelledby="decade-title" aria-live="polite" className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-14">
+        <div>
+          <h2 id="decade-title" className="text-4xl font-bold leading-tight text-tim">{ageRange(picked.palace)} tuổi, cung {name}</h2>
+          <p className="mt-2 tabular-nums">Từ năm {picked.fromYear} đến {picked.fromYear + 9}. {PALACE_MEANING[name]}</p>
+          <p className="mt-2 text-sm">Chính tinh: {mainStarText(picked.palace)}.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button onClick={() => onOpenPalace(picked.palace.id)}>Xem cung {name}</Button>
+            <Button variant="secondary" onClick={onRead}>Luận giải đại vận</Button>
+          </div>
+        </div>
+        <div>
+          <h3 className="text-[1.375rem] font-bold leading-tight">Từng năm trong đại vận</h3>
+          <p className="mt-1 text-sm text-muc-phu">Lưu Thái Tuế mỗi năm đóng ở một cung khác nhau. Bấm một năm để mở lá số theo năm đó.</p>
+          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+            {Array.from({ length: 10 }, (_, i) => picked.fromYear + i).map((year) => {
+              const palace = chart.palaces.find((p) => p.id === yearBranchId(year))!;
+              return (
+                <li key={year} className="border-t border-ke">
+                  <button type="button" onClick={() => onOpenYear(year, palace.id)} className="grid min-h-11 w-full grid-cols-[3rem_5rem_1fr] items-center gap-2 text-left text-sm hover:text-tim">
+                    <span className="font-semibold tabular-nums">{year}</span>
+                    <span className="text-muc-phu">{yearCanChi(year)}</span>
+                    <span>{palaceName(palace)} ({branchName(palace.id)}){year === viewYear && <strong className="font-semibold text-tim">, đang xem</strong>}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+};
