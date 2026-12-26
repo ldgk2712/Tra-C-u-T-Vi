@@ -1,6 +1,6 @@
 import { geminiProvider } from './gemini';
 import { ollamaProvider } from './ollama';
-import { groqProvider, openRouterProvider } from './openaiCompatible';
+import { groqProvider, openRouterProvider, proxyProvider } from './openaiCompatible';
 import type { AiTask, Provider, ProviderId, Route } from './types';
 
 /**
@@ -14,12 +14,12 @@ const FREE_MODELS: Record<'gemini' | 'groq', string[]> = {
 
 /** Bài luận chỉ gửi dữ kiện lá số, nên xếp theo điểm đo và độ sẵn sàng (docs/AI-GATEWAY.md, mục Kết quả đo). */
 const DEFAULT_READING = [
-  'gemini:gemini-3-flash-preview', 'gemini:gemini-3.6-flash', 'gemini:gemini-3.5-flash-lite',
+  'proxy', 'gemini:gemini-3-flash-preview', 'gemini:gemini-3.6-flash', 'gemini:gemini-3.5-flash-lite',
   'openrouter:google/gemma-4-31b-it:free', 'groq:qwen/qwen3.8-27b', 'gemini:gemini-3.8-flash', 'groq:openai/gpt-oss-120b', 'ollama',
 ];
 /** Hỏi đáp có chữ người dùng tự gõ, nên ưu tiên nơi không dùng dữ liệu để huấn luyện. */
 const DEFAULT_CHAT = [
-  'groq:qwen/qwen3.8-27b', 'groq:openai/gpt-oss-120b', 'ollama', 'openrouter:google/gemma-4-31b-it:free',
+  'proxy', 'groq:qwen/qwen3.8-27b', 'groq:openai/gpt-oss-120b', 'ollama', 'openrouter:google/gemma-4-31b-it:free',
   'gemini:gemini-3.5-flash-lite', 'gemini:gemini-3-flash-preview', 'gemini:gemini-3.6-flash', 'gemini:gemini-3.8-flash',
 ];
 /** Gói miễn phí của Gemini cho phép Google dùng nội dung để cải thiện sản phẩm. */
@@ -30,6 +30,8 @@ const list = (value: string | undefined) => (value ?? '').split(',').map((s) => 
 /** Lý do một model không được dùng vì có thể tính phí, hoặc null nếu chắc chắn miễn phí. */
 export function paidRisk(provider: ProviderId, model: string, env: NodeJS.ProcessEnv): string | null {
   switch (provider) {
+    case 'proxy':
+      return null;
     case 'ollama':
       return /cloud$/.test(model) ? 'model Ollama Cloud không chạy trên máy của bạn' : null;
     case 'openrouter':
@@ -43,7 +45,11 @@ export function paidRisk(provider: ProviderId, model: string, env: NodeJS.Proces
 
 function providers(env: NodeJS.ProcessEnv): Partial<Record<ProviderId, Provider>> {
   const gemini = env.GEMINI_API_KEY || env.API_KEY;
+  const proxyBase = env.AI_PROXY_BASE_URL?.trim();
+  const proxyKey = env.AI_PROXY_API_KEY?.trim();
+  const proxyTimeout = Math.max(1000, Number(env.AI_PROXY_TIMEOUT_MS) || 8_000);
   return {
+    ...(proxyBase && proxyKey && { proxy: proxyProvider(proxyKey, proxyBase, proxyTimeout) }),
     ...(gemini && { gemini: geminiProvider(gemini, env.GEMINI_BASE_URL) }),
     ...(env.GROQ_API_KEY && { groq: groqProvider(env.GROQ_API_KEY, env.GROQ_BASE_URL) }),
     ...(env.OPENROUTER_API_KEY && { openrouter: openRouterProvider(env.OPENROUTER_API_KEY, env.OPENROUTER_BASE_URL) }),
@@ -57,11 +63,19 @@ export interface AiConfig { routes: Record<AiTask, Route[]>; warnings: string[] 
 export function readConfig(env: NodeJS.ProcessEnv): AiConfig {
   const available = providers(env);
   const warnings = new Set<string>();
+  if (env.AI_PROXY_BASE_URL?.trim() && !env.AI_PROXY_API_KEY?.trim()) {
+    warnings.add('Bỏ qua proxy: thiếu AI_PROXY_API_KEY (không mở proxy từ xa thiếu khóa)');
+  }
   const build = (names: string[], privateOnly: boolean): Route[] => names.flatMap((name) => {
     const [id, ...rest] = name.split(':');
     const provider = available[id as ProviderId];
-    if (!['gemini', 'groq', 'openrouter', 'ollama'].includes(id)) { warnings.add(`${name}: không có nhà cung cấp này`); return []; }
+    if (!['proxy', 'gemini', 'groq', 'openrouter', 'ollama'].includes(id)) { warnings.add(`${name}: không có nhà cung cấp này`); return []; }
     if (!provider) return [];
+    if (id === 'proxy' && rest.length === 0) {
+      const models = list(env.AI_PROXY_MODEL);
+      if (!models.length) { warnings.add(`${name}: thiếu tên model (đặt AI_PROXY_MODEL)`); return []; }
+      return models.map((model) => ({ provider, model, label: model.replace(/^.*\//, '').replace(/:free$/, '') }));
+    }
     const model = rest.join(':') || (id === 'ollama' ? env.OLLAMA_MODEL ?? '' : '');
     if (!model) { warnings.add(`${name}: thiếu tên model${id === 'ollama' ? ' (đặt OLLAMA_MODEL)' : ''}`); return []; }
     const risk = paidRisk(provider.id, model, env);

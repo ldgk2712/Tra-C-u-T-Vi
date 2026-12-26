@@ -127,3 +127,14 @@ Dịch vụ kiểu OpenAI: thêm một hàm vào `server/ai/openaiCompatible.ts`
 - Khóa API và các biến ở `.env.example` nhập tại Vercel, Settings, Environment Variables, rồi deploy lại. Không đặt `NODE_ENV`, vì khi đó bước cài đặt bỏ qua công cụ build.
 - Mỗi lần gọi có thể rơi vào một máy khác nhau, nên cache và hàng đợi chỉ đáng tin khi đặt `AI_CACHE=firestore` cùng `FIREBASE_SERVICE_ACCOUNT`. Giới hạn lượt theo giờ chỉ tính trong từng máy.
 - Muốn đăng nhập Google, thêm tên miền Vercel vào Firebase, Authentication, Settings, Authorized domains.
+
+### Proxy cá nhân (`EasyCLIProxyAPI` / `CLIProxyAPI`) + Fallback miễn phí
+
+Nếu muốn ưu tiên dùng gói thuê bao cá nhân (ví dụ Google AI Pro) thông qua `EasyCLIProxyAPI` / `CLIProxyAPI` chạy ở máy nhà và mở qua Cloudflare Tunnel:
+
+- `AI_PROXY_BASE_URL`: địa chỉ công khai của tunnel (tự chuẩn hóa thêm `/v1/chat/completions` nếu chưa có).
+- `AI_PROXY_API_KEY`: khóa bí mật (`access.api-keys`) đặt trong CLIProxyAPI. Thiếu biến này gateway sẽ bỏ qua tuyến `proxy` để tránh mở proxy không khóa.
+- `AI_PROXY_MODEL`: danh sách model cách nhau bởi dấu phẩy (ví dụ `gemini-2.5-pro,gemini-2.5-flash`).
+- `AI_PROXY_TIMEOUT_MS`: giới hạn chờ kết nối ban đầu tính bằng ms (mặc định `8000`). Hết giờ chỉ hủy bước kết nối, không cắt bài đang truyền dần.
+
+Khi đủ biến cấu hình, `proxy` được đặt đầu tiên cho cả bài luận và hỏi đáp. Nếu máy nhà tắt, quá thời gian kết nối hoặc Cloudflare Tunnel trả lỗi `5xx` / `530`, gateway tạm nghỉ toàn bộ tuyến `proxy` và tự chuyển ngay sang các tuyến miễn phí phía sau (Gemini / Groq / OpenRouter).

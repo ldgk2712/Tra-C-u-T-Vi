@@ -197,6 +197,58 @@ test('Gemini: đọc luồng và thời gian chờ khi hết lượt', async () 
   assert.match(gemini.seen[0].url, /gemini-3-flash-preview:streamGenerateContent/);
 });
 
+test('proxy cá nhân: hợp lệ khi đủ biến, cảnh báo khi thiếu khóa hoặc model', () => {
+  assert.equal(paidRisk('proxy', 'gemini-2.5-pro', {}), null);
+  const env = {
+    AI_PROXY_BASE_URL: 'https://proxy.example.com',
+    AI_PROXY_API_KEY: 'pk',
+    AI_PROXY_MODEL: 'gemini-2.5-pro,gemini-2.5-flash',
+    GEMINI_API_KEY: 'gk',
+    GROQ_API_KEY: 'qk',
+    AI_FREE_ACCOUNTS: 'gemini,groq',
+  };
+  const cfg = readConfig(env);
+  assert.deepEqual(cfg.warnings, []);
+  assert.deepEqual(cfg.routes.reading.slice(0, 3).map(routeId), ['proxy:gemini-2.5-pro', 'proxy:gemini-2.5-flash', 'gemini:gemini-3-flash-preview']);
+  assert.deepEqual(cfg.routes.chat.slice(0, 3).map(routeId), ['proxy:gemini-2.5-pro', 'proxy:gemini-2.5-flash', 'groq:qwen/qwen3.8-27b']);
+
+  const noKey = readConfig({ AI_PROXY_BASE_URL: 'https://proxy.example.com', AI_PROXY_MODEL: 'gemini-2.5-pro' });
+  assert.equal(noKey.routes.reading.length, 0);
+  assert.ok(noKey.warnings.some((w) => w.includes('AI_PROXY_API_KEY')));
+
+  const noModel = readConfig({ AI_PROXY_BASE_URL: 'https://proxy.example.com', AI_PROXY_API_KEY: 'pk' });
+  assert.equal(noModel.routes.reading.length, 0);
+  assert.ok(noModel.warnings.some((w) => w.includes('AI_PROXY_MODEL')));
+});
+
+test('proxy cá nhân: chuẩn hóa URL khi online và tự chuyển Gemini khi tunnel 530', async () => {
+  const proxyOk = await fake(() => ({ body: sse(delta(GOOD), delta('', 'stop')) }));
+  const online = await serve({
+    AI_PROXY_BASE_URL: proxyOk.url,
+    AI_PROXY_API_KEY: 'proxy-secret',
+    AI_PROXY_MODEL: 'gemini-2.5-pro',
+  });
+  assert.deepEqual([online.text, online.model], [GOOD, 'gemini-2.5-pro']);
+  assert.equal(proxyOk.seen[0].url, '/v1/chat/completions');
+  assert.equal(proxyOk.seen[0].headers.authorization, 'Bearer proxy-secret');
+
+  const proxyDown = await fake(() => ({ status: 530, headers: { 'content-type': 'text/plain' }, body: 'Cloudflare Tunnel offline' }));
+  const gemini = await fake(() => ({
+    headers: { 'content-type': 'text/event-stream' },
+    body: `data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: GOOD }] }, finishReason: 'STOP' }] })}\r\n\r\n`,
+  }));
+  const fallback = await serve({
+    AI_PROXY_BASE_URL: `${proxyDown.url}/`,
+    AI_PROXY_API_KEY: 'proxy-secret',
+    AI_PROXY_MODEL: 'gemini-2.5-pro,gemini-2.5-flash',
+    GEMINI_API_KEY: 'gk',
+    GEMINI_BASE_URL: gemini.url,
+  });
+  assert.deepEqual([fallback.text, fallback.model], [GOOD, 'gemini-3-flash-preview']);
+  // Lỗi tunnel đánh dấu cả nhà cung cấp proxy nghỉ ngay, không thử thêm model proxy thứ hai.
+  assert.equal(proxyDown.seen.length, 1);
+});
+
 // ----- Chất lượng, ẩn danh, cache -----
 
 test('nhận ra văn bản không dùng được và bài dẫn sai nhiều', () => {

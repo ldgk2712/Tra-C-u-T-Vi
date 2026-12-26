@@ -1,6 +1,6 @@
 import type { AiPrompt } from '../prompts';
 
-export type ProviderId = 'gemini' | 'groq' | 'openrouter' | 'ollama';
+export type ProviderId = 'proxy' | 'gemini' | 'groq' | 'openrouter' | 'ollama';
 /** `reading` chỉ gồm dữ kiện lá số; `chat` có thêm chữ do người dùng tự gõ nên cần kín hơn. */
 export type AiTask = 'reading' | 'chat';
 
