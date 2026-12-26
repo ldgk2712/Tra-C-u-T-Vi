@@ -5,7 +5,7 @@ export interface ChatMessage { role: 'user' | 'model'; text: string }
 
 type Token = () => Promise<string | null>;
 
-async function stream(path: string, body: object, token: Token, onText: (full: string) => void, signal: AbortSignal): Promise<string> {
+async function stream(path: string, body: object, token: Token, onText: (full: string) => void, signal: AbortSignal): Promise<{ text: string; model: string }> {
   const idToken = await token();
   let response: Response;
   try {
@@ -25,7 +25,7 @@ async function stream(path: string, body: object, token: Token, onText: (full: s
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let full = '';
   let buffer = '';
-  let done = false;
+  let model: string | null = null;
   for (;;) {
     const part = await reader.read();
     if (part.done) break;
@@ -34,15 +34,19 @@ async function stream(path: string, body: object, token: Token, onText: (full: s
     buffer = lines.pop()!;
     for (const line of lines) {
       if (!line) continue;
-      const event = JSON.parse(line) as { t?: string; done?: true; error?: string };
+      const event = JSON.parse(line) as { t?: string; reset?: true; done?: true; model?: string; error?: string };
       if (event.error) throw new Error(event.error);
-      if (event.done) done = true;
+      if (event.done) model = event.model ?? '';
+      if (event.reset) { full = ''; onText(full); }
       if (event.t) { full += event.t; onText(full); }
     }
   }
-  if (!done) throw new Error('Kết nối bị ngắt giữa chừng. Vui lòng thử lại.');
-  return full;
+  if (model === null) throw new Error('Kết nối bị ngắt giữa chừng. Vui lòng thử lại.');
+  return { text: full, model };
 }
+
+/** Họ tên đầy đủ của hồ sơ không rời trình duyệt. Tên một chữ thì bỏ qua vì dễ trùng tên sao, cung. */
+const hideName = (text: string, name: string) => (/\S\s+\S/.test(name.trim()) ? text.replaceAll(name.trim(), '[tên]') : text);
 
 const birthOf = ({ dob, hour, gender }: BirthInput) => ({ dob, hour, gender });
 
@@ -50,4 +54,4 @@ export const streamReading = (birth: BirthInput, request: ReadingRequest, fresh:
   stream('/api/reading', { birth: birthOf(birth), viewYear: birth.viewYear, ...request, fresh }, token, onText, signal);
 
 export const streamChat = (birth: BirthInput, messages: ChatMessage[], token: Token, onText: (t: string) => void, signal: AbortSignal) =>
-  stream('/api/chat', { birth: birthOf(birth), viewYear: birth.viewYear, messages: messages.slice(-12) }, token, onText, signal);
+  stream('/api/chat', { birth: birthOf(birth), viewYear: birth.viewYear, messages: messages.slice(-12).map((m) => ({ ...m, text: hideName(m.text, birth.name) })) }, token, onText, signal);

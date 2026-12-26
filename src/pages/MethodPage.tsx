@@ -23,7 +23,7 @@ export default function MethodPage() {
           <p>Mọi con số về tuổi là tuổi âm. Năm xem chỉ làm thay đổi sao lưu, Tiểu Hạn và tuổi, không làm thay đổi lá số gốc.</p>
         </Part>
         <Part id="luan-giai" title="Phần luận giải của AI">
-          <p>Khi bạn yêu cầu một bài luận hoặc đặt câu hỏi, máy chủ dựng lại lá số rồi gửi dữ kiện các cung cho mô hình Gemini của Google. AI không tham gia vào việc an sao.</p>
+          <p>Khi bạn yêu cầu một bài luận hoặc đặt câu hỏi, máy chủ dựng lại lá số rồi gửi dữ kiện các cung cho một dịch vụ AI miễn phí. Khi dịch vụ này hết lượt, máy chủ tự chuyển sang dịch vụ khác, nên văn phong giữa các bài có thể khác nhau. AI không tham gia vào việc an sao.</p>
           <p>AI được yêu cầu dẫn sao và cung cho mỗi nhận định. Trang web đối chiếu từng căn cứ với lá số và gạch bỏ căn cứ không khớp. Việc này kiểm tra được vị trí sao, không chứng minh được lời diễn giải là đúng.</p>
           <p>Tử Vi là hệ thống tín ngưỡng, chưa có cơ sở khoa học. Đừng dựa vào nội dung này để quyết định về sức khỏe, pháp lý hay tài chính.</p>
         </Part>
@@ -39,7 +39,9 @@ export default function MethodPage() {
         <Part id="du-lieu" title="Dữ liệu của bạn">
           <p>Khi chưa đăng nhập, tên, ngày giờ sinh, giới tính và bài luận được lưu trong trình duyệt này. Bạn xóa được trong mục <Link className="link" href="/ho-so">Hồ sơ</Link>.</p>
           <p>Khi đăng nhập bằng Google, hồ sơ được lưu trong cơ sở dữ liệu Firebase và quy tắc truy cập chỉ cho phép chính tài khoản của bạn đọc hay sửa.</p>
-          <p>Khi dùng luận giải hoặc hỏi đáp, máy chủ nhận ngày giờ sinh để dựng lá số. Google nhận năm sinh âm lịch dạng Can Chi, vị trí các sao và câu hỏi của bạn; tên hồ sơ không được gửi. Tránh nhập thông tin nhạy cảm vào ô câu hỏi.</p>
+          <p>Khi dùng luận giải hoặc hỏi đáp, máy chủ nhận ngày giờ sinh để dựng lá số. Dịch vụ AI (Google Gemini, Groq, OpenRouter hoặc máy chủ riêng của trang) chỉ nhận năm sinh dạng Can Chi, giới tính, tuổi, vị trí các sao và câu hỏi của bạn. Tên hồ sơ và ngày sinh không được gửi.</p>
+          <p>Trong ô hỏi đáp, máy chủ tự che email, số điện thoại, ngày tháng và số giấy tờ, nhưng không nhận ra được mọi tên riêng hay chuyện riêng. Gói miễn phí của Gemini và một số máy chủ của OpenRouter có thể dùng nội dung nhận được để cải thiện sản phẩm, nên đừng nhập thông tin nhạy cảm.</p>
+          <p>Bài luận được lưu thêm trong kho chung để lá số giống nhau không phải viết lại. Bản lưu này không kèm tên, tài khoản hay ngày sinh.</p>
         </Part>
       </div>
     </div>

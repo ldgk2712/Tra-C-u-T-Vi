@@ -3,7 +3,10 @@ import path from 'node:path';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
 import { createApp } from './server/app';
 import { googleKeys } from './server/auth';
-import { geminiProvider } from './server/gemini';
+import { readConfig } from './server/ai/config';
+import { AiGateway } from './server/ai/gateway';
+import { routeId } from './server/ai/types';
+import { firestoreCache, layeredCache, memoryCache } from './server/readingCache';
 import { serveBuild } from './server/static';
 
 // .env.override thắng cả biến môi trường có sẵn (cần cho Google AI Studio); .env.local và .env chỉ bổ sung.
@@ -13,8 +16,15 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 const PORT = Number(process.env.PORT) || 3000;
 const number = (value: string | undefined, fallback: number) => Number(value) || fallback;
 
+const { routes, warnings } = readConfig(process.env);
+warnings.forEach((w) => console.warn(`[ai] ${w}`));
+for (const [task, list] of Object.entries(routes)) console.log(`[ai] ${task}: ${list.map(routeId).join(' → ') || 'tắt'}`);
+
 const app = createApp({
-  ai: geminiProvider(process.env),
+  ai: new AiGateway(routes),
+  cache: process.env.AI_CACHE === 'firestore'
+    ? layeredCache(memoryCache(), firestoreCache({ projectId: firebaseConfig.projectId, databaseId: firebaseConfig.firestoreDatabaseId, env: process.env }))
+    : memoryCache(),
   projectId: firebaseConfig.projectId,
   loadKeys: googleKeys(),
   limits: {

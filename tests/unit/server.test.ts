@@ -4,7 +4,9 @@ import type { AddressInfo } from 'node:net';
 import { after, test } from 'node:test';
 import { createApp } from '../../server/app';
 import { verifyIdToken, type KeyLoader } from '../../server/auth';
-import { AiError, geminiProvider, type AiProvider } from '../../server/gemini';
+import { AiError } from '../../server/ai/types';
+import type { Ai, AiEvent, StreamOptions } from '../../server/ai/gateway';
+import { memoryCache } from '../../server/readingCache';
 import type { AiPrompt } from '../../server/prompts';
 import { RateLimiter } from '../../server/rateLimit';
 
@@ -22,10 +24,10 @@ function idToken(claims: object = {}, header: object = {}, key = privateKey) {
 const closers: (() => void)[] = [];
 after(() => closers.forEach((c) => c()));
 
-async function start(stream: (p: AiPrompt) => AsyncIterable<string>, limits?: { guest: number; member: number; daily: number }) {
+async function start(stream: (p: AiPrompt, o: StreamOptions) => AsyncIterable<AiEvent>, limits?: { guest: number; member: number; daily: number }) {
   const prompts: AiPrompt[] = [];
-  const ai: AiProvider = { configured: true, stream: (p) => { prompts.push(p); return stream(p); } };
-  const server = createApp({ ai, projectId: PROJECT, loadKeys, limits }).listen(0);
+  const ai: Ai = { configured: true, stream: (p, o) => { prompts.push(p); return stream(p, o); } };
+  const server = createApp({ ai, projectId: PROJECT, loadKeys, limits, cache: memoryCache() }).listen(0);
   closers.push(() => server.close());
   await new Promise((r) => server.once('listening', r));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -36,7 +38,9 @@ async function start(stream: (p: AiPrompt) => AsyncIterable<string>, limits?: { 
   };
   return { url, post, prompts };
 }
-async function* ok() { yield 'Xin '; yield 'chào'; }
+const PARTS = ['Cung Mệnh có Thiên Cơ, thường được hiểu là ', 'người hay suy nghĩ và thích tìm hiểu [[Thiên Cơ|Mệnh]].'];
+const GOOD = PARTS.join('');
+async function* ok(): AsyncGenerator<AiEvent> { for (const t of PARTS) yield { t }; yield { model: 'thử' }; }
 
 const birth = { dob: '1990-05-15', hour: 'thin', gender: 'Nam giới' };
 const reading = { birth, viewYear: 2026, kind: 'holistic' };
@@ -49,8 +53,8 @@ test('health chỉ cho biết trạng thái, không lộ cấu hình', async () 
 test('bài luận được truyền từng phần, có dấu kết thúc, và dùng lại từ bộ nhớ đệm', async () => {
   const { post, prompts } = await start(ok);
   const first = await post('/api/reading', reading);
-  assert.deepEqual(first.lines, [{ t: 'Xin ' }, { t: 'chào' }, { done: true }]);
-  assert.deepEqual((await post('/api/reading', reading)).lines, [{ t: 'Xin chào' }, { done: true }]);
+  assert.deepEqual(first.lines, [...PARTS.map((t) => ({ t })), { done: true, model: 'thử' }]);
+  assert.deepEqual((await post('/api/reading', reading)).lines, [{ t: GOOD }, { done: true, model: 'thử' }]);
   assert.equal(prompts.length, 1);
   await post('/api/reading', { ...reading, fresh: true });
   await post('/api/reading', { ...reading, viewYear: 2027 });
@@ -95,7 +99,7 @@ test('hội thoại bắt đầu bằng câu của người dùng và giữ tố
 test('lỗi AI: trước khi có chữ thì trả mã lỗi, giữa chừng thì báo trong luồng và không lưu đệm', async () => {
   const before = await start(async function* () { throw new AiError(503, 'chưa bật'); });
   assert.deepEqual(await before.post('/api/reading', reading), { status: 503, lines: [{ error: 'chưa bật' }] });
-  const middle = await start(async function* () { yield 'a'; throw new Error('chi tiết nội bộ'); });
+  const middle = await start(async function* () { yield { t: 'a' }; throw new Error('chi tiết nội bộ'); });
   for (let i = 0; i < 2; i++) {
     const { lines } = await middle.post('/api/reading', reading);
     assert.deepEqual(lines[0], { t: 'a' });
@@ -137,8 +141,21 @@ test('chỉ nhận ID token Firebase hợp lệ của đúng dự án', async ()
   }
 });
 
-test('thiếu API key thì báo rõ, không giả kết quả', async () => {
-  const provider = geminiProvider({});
-  assert.equal(provider.configured, false);
-  await assert.rejects(async () => { for await (const _ of provider.stream({ system: '', messages: [] }, new AbortController().signal)); }, (e: AiError) => e.status === 503);
+test('đổi nhà cung cấp giữa chừng: trình duyệt được báo bỏ phần cũ, chỉ bài cuối được lưu', async () => {
+  const { post } = await start(async function* () { yield { t: 'hỏng' }; yield { reset: true }; yield* ok(); });
+  assert.deepEqual((await post('/api/reading', reading)).lines.slice(0, 2), [{ t: 'hỏng' }, { reset: true }]);
+  assert.deepEqual((await post('/api/reading', reading)).lines, [{ t: GOOD }, { done: true, model: 'thử' }]);
+});
+
+test('bài có nhiều căn cứ sai không được lưu cho người sau', async () => {
+  const { post, prompts } = await start(async function* () { yield { t: `${GOOD} [[Sao Lạ|Mệnh]] [[Sao Kỳ|Mệnh]]` }; yield { model: 'x' }; });
+  await post('/api/reading', reading);
+  await post('/api/reading', reading);
+  assert.equal(prompts.length, 2);
+});
+
+test('câu hỏi được che thông tin cá nhân trước khi rời máy chủ', async () => {
+  const { post, prompts } = await start(ok);
+  await post('/api/chat', { birth, viewYear: 2026, messages: [{ role: 'user', text: 'Tôi tên là Trần Văn Nam, số 0912 345 678, sinh 15/05/1990, a.b@c.vn. Cung Phúc Đức nói gì?' }] });
+  assert.equal(prompts[0].messages[0].text, 'Tôi tên là [tên], số [số], sinh [ngày], [email]. Cung Phúc Đức nói gì?');
 });

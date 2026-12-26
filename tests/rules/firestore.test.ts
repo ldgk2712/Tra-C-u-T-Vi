@@ -79,4 +79,8 @@ test('users: email phải khớp tài khoản đăng nhập', async () => {
 test('mọi đường dẫn khác đều bị từ chối', async () => {
   await assertFails(getDoc(doc(an(), 'other/x')));
   await assertFails(setDoc(doc(an(), 'other/x'), { a: 1 }));
+  // Kho bài luận chỉ máy chủ được dùng.
+  await assertFails(getDoc(doc(an(), 'aiCache/x')));
+  await assertFails(getDocs(collection(an(), 'aiCache')));
+  await assertFails(setDoc(doc(an(), 'aiCache/x'), { text: 'giả' }));
 });

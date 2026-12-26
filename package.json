@@ -14,7 +14,8 @@
     "test": "tsx --test tests/unit/*.test.ts",
     "test:rules": "npx -y firebase-tools@14 emulators:exec --project demo-astrotuvi --only firestore \"tsx --test tests/rules/*.test.ts\"",
     "test:e2e": "playwright test --project=web",
-    "test:account": "npx -y firebase-tools@14 emulators:exec --project demo-astrotuvi --only auth,firestore \"playwright test --project=account\""
+    "test:account": "npx -y firebase-tools@14 emulators:exec --project demo-astrotuvi --only auth,firestore \"playwright test --project=account\"",
+    "benchmark:ai": "tsx scripts/benchmark-ai.ts"
   },
   "dependencies": {
     "@dqcai/vn-lunar": "^1.0.1",
@@ -27,6 +28,7 @@
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase": "^12.11.0",
+    "google-auth-library": "^10.9.1",
     "html-to-image": "^1.11.13",
     "lucide-react": "^0.546.0",
     "react": "^19.0.0",

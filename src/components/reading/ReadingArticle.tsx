@@ -50,8 +50,8 @@ export function ReadingArticle({ profile, chart, request, reading, back, palaceH
     setError(null);
     setDraft('');
     try {
-      const text = await streamReading(toBirth(profile, chart.info.viewYear), request, Boolean(saved), token, setDraft, controller.signal);
-      await saveReading(profile.id, key, { text, at: new Date().toISOString() }).catch((e) => {
+      const { text, model } = await streamReading(toBirth(profile, chart.info.viewYear), request, Boolean(saved), token, setDraft, controller.signal);
+      await saveReading(profile.id, key, { text, model, at: new Date().toISOString() }).catch((e) => {
         console.error('Không lưu được bài luận', e);
         toast('Bài luận đã tạo nhưng chưa lưu được vào hồ sơ. Bạn vẫn đọc được trong lần này.', 'error');
       });
@@ -104,7 +104,7 @@ export function ReadingArticle({ profile, chart, request, reading, back, palaceH
                 {running
                   ? <button type="button" className="btn btn-line" onClick={() => { abort.current?.abort(); setDraft(null); }}><Square size={14} aria-hidden />Dừng</button>
                   : <button type="button" className="btn btn-line" onClick={start}><RotateCw size={16} aria-hidden />Tạo lại</button>}
-                {!running && saved?.at && <span className="text-sm text-ink-3">Tạo ngày {new Date(saved.at).toLocaleDateString('vi-VN')}</span>}
+                {!running && saved?.at && <span className="text-sm text-ink-3">Tạo ngày {new Date(saved.at).toLocaleDateString('vi-VN')}{saved.model && ` bằng ${saved.model}`}</span>}
               </div>
             </>
           )}

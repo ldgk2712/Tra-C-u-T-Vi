@@ -94,6 +94,34 @@
         "viewYear",
         "createdAt"
       ]
+    },
+    "AiCache": {
+      "title": "AiCache",
+      "description": "Shared AI readings. The document ID is a SHA-256 of the anonymised prompt. Server only.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expireAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Field for a Firestore TTL policy"
+        }
+      },
+      "required": [
+        "text",
+        "model",
+        "createdAt",
+        "expireAt"
+      ]
     }
   },
   "firestore": {
@@ -108,6 +136,12 @@
         "$ref": "#/entities/Horoscope"
       },
       "description": "Saved horoscopes"
+    },
+    "/aiCache/{hash}": {
+      "schema": {
+        "$ref": "#/entities/AiCache"
+      },
+      "description": "Shared AI readings, no client access"
     }
   }
 }
