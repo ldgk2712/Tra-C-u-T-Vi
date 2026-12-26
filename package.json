@@ -13,7 +13,8 @@
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
     "test:rules": "npx -y firebase-tools@14 emulators:exec --project demo-astrotuvi --only firestore \"tsx --test tests/rules/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=web",
+    "test:account": "npx -y firebase-tools@14 emulators:exec --project demo-astrotuvi --only auth,firestore \"playwright test --project=account\""
   },
   "dependencies": {
     "@dqcai/vn-lunar": "^1.0.1",
@@ -47,5 +48,9 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "overrides": {
+    "qs": "^6.16.1",
+    "@grpc/grpc-js": "^1.13.6"
   }
 }

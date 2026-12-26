@@ -49,7 +49,7 @@ export function ChartGrid({ chart, density, showAnnual, selected = null, onSelec
 
   return (
     <div
-      className={`grid grid-cols-4 border border-ink bg-ink gap-px`}
+      className={`chart-grid grid grid-cols-4 border border-ink bg-ink gap-px`}
       style={{ gridTemplateRows: full ? 'repeat(4, minmax(11.5rem, auto))' : 'repeat(4, minmax(6.75rem, auto))' }}
     >
       {chart.palaces.map((p) => {
@@ -104,9 +104,9 @@ function FullCell({ p, showAnnual, relation, isTieuHan, isDaiVan }: { p: Palace;
           {hoa.map((s) => <span key={s.name} className={`px-1.5 text-[11px] font-medium leading-[1.1rem] ${HOA_STYLE[s.name]}`}>{s.name}</span>)}
         </span>
       )}
-      <span className="mt-1.5 grid flex-1 grid-cols-2 content-start gap-x-1 px-2 pb-1.5 text-[11.5px] leading-[1.42]">
-        <span className="flex min-w-0 flex-col">{minor(p.goodStars).map((s) => <StarName key={s.name} star={s} />)}</span>
-        <span className="flex min-w-0 flex-col text-right">{minor(p.badStars).map((s) => <StarName key={s.name} star={s} />)}</span>
+      <span className="mt-1.5 flex flex-1 justify-between gap-x-1 px-2 pb-1.5 text-[11.5px] leading-[1.42]">
+        <span className="flex min-w-0 flex-col whitespace-nowrap">{minor(p.goodStars).map((s) => <StarName key={s.name} star={s} />)}</span>
+        <span className="flex min-w-0 flex-col whitespace-nowrap text-right">{minor(p.badStars).map((s) => <StarName key={s.name} star={s} />)}</span>
       </span>
       {showAnnual && p.annualStars.length > 0 && (
         <span className="flex flex-wrap gap-x-2 border-t border-dashed border-line-strong px-2 py-1 text-[11.5px] font-medium italic leading-[1.42]">

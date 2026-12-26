@@ -19,8 +19,8 @@
   --color-line-strong: #b9ab92;
   --color-ink: #1a1714;
   --color-ink-2: #4a423a;
-  --color-ink-3: #6e6457;
-  --color-bronze: #8a6427;
+  --color-ink-3: #695f53;
+  --color-bronze: #7f5b21;
   --color-gold: #c9a25e;
   --color-seal: #8e2b23;
   --color-seal-wash: #f6e6e0;
@@ -29,11 +29,11 @@
   --color-night-line: #3b3128;
   --color-ash: #b9ae9c;
 
-  --color-kim: #6a7078;
-  --color-moc: #1f7a4d;
+  --color-kim: #636971;
+  --color-moc: #1c7147;
   --color-thuy: #1d5c9e;
   --color-hoa: #a8231a;
-  --color-tho: #806700;
+  --color-tho: #776000;
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
@@ -117,11 +117,13 @@
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-.print-root { display: none; }
+.print-root { position: absolute; left: -200vw; top: 0; width: 1240px; visibility: hidden; }
 @media print {
   @page { size: A4 landscape; margin: 6mm; }
-  body { background: #fff; }
+  html, body { background: #fff; }
+  .print-root { break-inside: avoid; }
+  .chart-grid { gap: 2px; }
   body.printing #root { display: none; }
-  body.printing .print-root { display: block; zoom: 0.66; }
+  body.printing .print-root { position: static; margin: 0 auto; visibility: visible; zoom: var(--fit, 0.6); }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

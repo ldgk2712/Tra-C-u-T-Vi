@@ -10,6 +10,8 @@ import { ExportSheet } from './ExportSheet';
 import { PalaceDetail } from './PalaceDetail';
 
 const FULL_WIDTH = 920;
+/** Vùng in được của A4 ngang với lề 6 mm, tính bằng px CSS, chừa một chút sai số. */
+const PRINT = { width: 1070, height: 735 };
 const ZOOMS = [0.5, 0.65, 0.8, 1, 1.25];
 
 export function ChartBoard({ chart, base, query }: { chart: Chart; base: string; query: string }) {
@@ -51,6 +53,9 @@ export function ChartBoard({ chart, base, query }: { chart: Chart; base: string;
 
   const print = () => {
     flushSync(() => setExporting('print'));
+    // Co bản in vừa đúng một trang A4 ngang, dù lá số nhiều sao hay ít sao.
+    const root = document.querySelector<HTMLElement>('.print-root')!;
+    root.style.setProperty('--fit', String(Math.min(PRINT.width / root.scrollWidth, PRINT.height / root.scrollHeight)));
     document.body.classList.add('printing');
     window.print();
     document.body.classList.remove('printing');
@@ -113,7 +118,7 @@ export function ChartBoard({ chart, base, query }: { chart: Chart; base: string;
         {wide && <aside className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto border-l border-line pl-7 pr-1" aria-label="Chi tiết cung">{detail}</aside>}
       </div>
 
-      {!wide && active !== null && <Dialog sheet title={chart.palaces[active].name} onClose={() => setSelected(null)}>{detail}</Dialog>}
+      {!wide && active !== null && <Dialog sheet title="Chi tiết cung" onClose={() => setSelected(null)}>{detail}</Dialog>}
 
       {exporting === 'png' && createPortal(
         <div aria-hidden className="pointer-events-none fixed left-0 top-0 -z-10 h-0 w-0 overflow-hidden"><ExportSheet ref={sheet} chart={chart} showAnnual={annual} /></div>,

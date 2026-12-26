@@ -65,7 +65,7 @@ export function HomePage() {
               Nhập ngày giờ sinh để xem 12 cung, Đại Vận và sao lưu từng năm. Miễn phí, không cần đăng nhập.
             </p>
           </div>
-          <div className="relative mx-auto w-full max-w-[19rem] sm:max-w-[26rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-center">
+          <div className="relative mx-auto w-full max-w-[24rem] max-lg:-mb-8 max-lg:aspect-[1/0.64] max-lg:overflow-hidden sm:max-w-[34rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-center">
             <div className="lg:-mr-24 xl:-mr-12">
               <SkyDisc
                 hourBranch={hourBranch}
@@ -78,7 +78,7 @@ export function HomePage() {
               />
             </div>
           </div>
-          <div className="rounded-[4px] bg-paper p-5 text-ink sm:p-7 lg:col-start-1" id="lap-la-so">
+          <div className="relative rounded-[4px] bg-paper p-5 text-ink sm:p-7 lg:col-start-1" id="lap-la-so">
             <BirthForm
               submitLabel="Lập lá số" busyLabel="Đang lập lá số…" onSubmit={submit} onPreview={setInput}
               footer={
