@@ -30,6 +30,50 @@ test('lập lá số dương lịch, dữ liệu còn sau khi tải lại', asyn
   await expect(page.getByText('Cung Mệnh tại Kỷ Sửu')).toBeVisible();
 });
 
+test('gõ từng phím ngày tháng năm sinh (2 chữ số, số 0 đầu, Tab 1 chữ số và sửa lại)', async ({ page }) => {
+  await page.goto('/');
+  const dayInput = page.getByPlaceholder('Ngày', { exact: true });
+  const monthInput = page.getByPlaceholder('Tháng', { exact: true });
+  const yearInput = page.getByPlaceholder('Năm', { exact: true });
+
+  await dayInput.click();
+  await dayInput.pressSequentially('27');
+  await expect(dayInput).toHaveValue('27');
+  await expect(monthInput).toBeFocused();
+  await monthInput.pressSequentially('12');
+  await expect(monthInput).toHaveValue('12');
+  await expect(yearInput).toBeFocused();
+  await yearInput.pressSequentially('2004');
+  await expect(yearInput).toHaveValue('2004');
+  await expect(page.getByText('Âm lịch: ngày 16 tháng 11 năm 2004')).toBeVisible();
+
+  await dayInput.fill('');
+  await monthInput.fill('');
+  await yearInput.fill('');
+  await dayInput.click();
+  await dayInput.pressSequentially('05');
+  await expect(dayInput).toHaveValue('05');
+  await expect(monthInput).toBeFocused();
+  await monthInput.pressSequentially('08');
+  await expect(monthInput).toHaveValue('08');
+  await expect(yearInput).toBeFocused();
+  await yearInput.pressSequentially('2003');
+  await expect(yearInput).toHaveValue('2003');
+
+  await dayInput.fill('');
+  await monthInput.fill('');
+  await yearInput.fill('');
+  await dayInput.click();
+  await dayInput.pressSequentially('5');
+  await page.keyboard.press('Tab');
+  await expect(dayInput).toHaveValue('05');
+  await monthInput.pressSequentially('3');
+  await page.keyboard.press('Tab');
+  await expect(monthInput).toHaveValue('03');
+  await yearInput.pressSequentially('1995');
+  await expect(yearInput).toHaveValue('1995');
+});
+
 test('nhập âm lịch cho cùng một lá số; đổi loại lịch giữ nguyên ngày', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Âm lịch' }).click();

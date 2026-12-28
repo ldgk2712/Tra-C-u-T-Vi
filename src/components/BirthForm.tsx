@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ClipboardEvent, type FormEvent, type ReactNode } from 'react';
 import { ChartError, parseDate } from '../core/chart';
 import { HOURS } from '../core/constants';
 import { formatDate, leapMonthOf, toIso, toLunar, toSolar } from '../core/lunar';
@@ -19,6 +19,11 @@ interface Props {
 
 const pad = (v: string) => (v ? v.padStart(2, '0') : '');
 
+function isLeapable(cal: Calendar, m: string, y: string): boolean {
+  const yn = Number(y);
+  return cal === 'lunar' && y.length === 4 && yn >= 1900 && yn <= 2100 && leapMonthOf(yn) === Number(m);
+}
+
 /** Đọc ba ô ngày/tháng/năm thành ngày dương lịch, hoặc nêu lý do chưa được. */
 function readDate(calendar: Calendar, day: string, month: string, year: string, leap: boolean): { solar: CalendarDate } | { error: string } | null {
   if (!day || !month || year.length < 4) return null;
@@ -29,7 +34,7 @@ function readDate(calendar: Calendar, day: string, month: string, year: string, 
     if (date.day < 1 || date.day > 30) return { error: 'Ngày âm lịch cần từ 1 đến 30.' };
     parseDate(toIso({ ...date, day: 1 }));
     const solar = toSolar(date, leap);
-    return solar ? { solar } : { error: `Tháng ${date.month}${leap ? ' nhuận' : ''} năm ${date.year} âm lịch không có ngày ${date.day}.` };
+    return solar ? { solar: parseDate(toIso(solar)) } : { error: `Tháng ${date.month}${leap ? ' nhuận' : ''} năm ${date.year} âm lịch không có ngày ${date.day}.` };
   } catch (error) {
     if (error instanceof ChartError) return { error: error.message };
     throw error;
@@ -50,8 +55,7 @@ export function BirthForm({ initial, submitLabel, busyLabel, onSubmit, onPreview
   const [errors, setErrors] = useState<{ date?: string; hour?: string; gender?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
-  const yearNumber = Number(year);
-  const canLeap = calendar === 'lunar' && year.length === 4 && yearNumber >= 1900 && yearNumber <= 2100 && leapMonthOf(yearNumber) === Number(month);
+  const canLeap = isLeapable(calendar, month, year);
   const read = readDate(calendar, day, month, year, leap && canLeap);
   const solar = read && 'solar' in read ? read.solar : null;
   const lunar = solar ? toLunar(solar) : null;
@@ -60,7 +64,7 @@ export function BirthForm({ initial, submitLabel, busyLabel, onSubmit, onPreview
     const v = { day, month, year, leap, calendar, hour, ...next };
     setDay(v.day); setMonth(v.month); setYear(v.year); setLeap(v.leap); setCalendar(v.calendar); setHour(v.hour);
     setErrors((e) => ({ ...e, ...(next.hour ? { hour: undefined } : { date: undefined }) }));
-    const result = readDate(v.calendar, v.day, v.month, v.year, v.leap);
+    const result = readDate(v.calendar, v.day, v.month, v.year, v.leap && isLeapable(v.calendar, v.month, v.year));
     onPreview?.({ solar: result && 'solar' in result ? result.solar : null, hour: v.hour || null });
   };
 
@@ -96,8 +100,22 @@ export function BirthForm({ initial, submitLabel, busyLabel, onSubmit, onPreview
   };
 
   const digits = (value: string, max: number) => value.replace(/\D/g, '').slice(0, max);
-  const jump = (event: { currentTarget: HTMLInputElement }, full: boolean) => {
-    if (full) (event.currentTarget.parentElement?.nextElementSibling?.querySelector('input') as HTMLInputElement | null)?.focus();
+  const jump = (event: { currentTarget: HTMLInputElement }, shouldJump: boolean) => {
+    if (!shouldJump) return;
+    const next = event.currentTarget.parentElement?.nextElementSibling?.querySelector('input') as HTMLInputElement | null;
+    if (next) {
+      next.focus();
+      next.select();
+    }
+  };
+  const pasteDate = (event: ClipboardEvent<HTMLInputElement>) => {
+    const raw = event.clipboardData.getData('text').trim();
+    const dmy = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(raw);
+    const ymd = /^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/.exec(raw);
+    if (!dmy && !ymd) return;
+    event.preventDefault();
+    const [d, m, y] = dmy ? [dmy[1], dmy[2], dmy[3]] : [ymd![3], ymd![2], ymd![1]];
+    edit({ day: pad(d), month: pad(m), year: y });
   };
 
   return (
@@ -122,15 +140,15 @@ export function BirthForm({ initial, submitLabel, busyLabel, onSubmit, onPreview
         <div className="grid grid-cols-[1fr_1fr_1.4fr] gap-2">
           <label><span className="sr-only">Ngày</span>
             <input data-first="date" className="field text-center tabular-nums" inputMode="numeric" placeholder="Ngày" value={day} aria-invalid={Boolean(errors.date)}
-              onChange={(e) => { const v = digits(e.target.value, 2); edit({ day: v }); jump(e, v.length === 2); }} onBlur={() => day && setDay(pad(day))} />
+              onChange={(e) => { const v = digits(e.target.value, 2); edit({ day: v }); jump(e, v !== day && v.length === 2); }} onBlur={() => setDay((d) => (d ? pad(d) : d))} onPaste={pasteDate} />
           </label>
           <label><span className="sr-only">Tháng</span>
             <input className="field text-center tabular-nums" inputMode="numeric" placeholder="Tháng" value={month} aria-invalid={Boolean(errors.date)}
-              onChange={(e) => { const v = digits(e.target.value, 2); edit({ month: v }); jump(e, v.length === 2); }} onBlur={() => month && setMonth(pad(month))} />
+              onChange={(e) => { const v = digits(e.target.value, 2); edit({ month: v }); jump(e, v !== month && v.length === 2); }} onBlur={() => setMonth((m) => (m ? pad(m) : m))} onPaste={pasteDate} />
           </label>
           <label><span className="sr-only">Năm</span>
             <input className="field text-center tabular-nums" inputMode="numeric" placeholder="Năm" value={year} aria-invalid={Boolean(errors.date)}
-              onChange={(e) => edit({ year: digits(e.target.value, 4) })} />
+              onChange={(e) => edit({ year: digits(e.target.value, 4) })} onPaste={pasteDate} />
           </label>
         </div>
         {canLeap && (

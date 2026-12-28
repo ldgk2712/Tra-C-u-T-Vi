@@ -49,6 +49,6 @@ export function toSolar(lunar: CalendarDate, leap: boolean): CalendarDate | null
 }
 
 export const toIso = ({ day, month, year }: CalendarDate) =>
-  `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 export const formatDate = ({ day, month, year }: CalendarDate) =>
   `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
