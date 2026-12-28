@@ -36,13 +36,45 @@ test('bộ mẫu đủ lớn và không chứa lá số thay thế', () => {
   assert.ok(golden.every((g) => !g.chart.central.isMock));
 });
 
-test('vị trí, ngũ hành, độ sáng của sao bản mệnh không đổi', () => {
-  each((g, chart) => chart.palaces.forEach((p) => {
-    const old = g.chart.palaces[p.id];
-    for (const group of ['mainStars', 'goodStars', 'badStars'] as const) {
-      assert.deepEqual(p[group].map(star), old[group].map(low), `${p.id}.${group}`);
-    }
-  }));
+test('vị trí, ngũ hành, độ sáng của sao bản mệnh không đổi (trừ 2 bản vá v2.1.0: Văn Tinh can Nhâm và Đà La tại Tỵ)', () => {
+  let movedVanTinh = 0;
+  let fixedDaLa = 0;
+  each((g, chart) => {
+    const isNham = chart.info.yearCanChi.startsWith('Nhâm ');
+    const isDinhOrKy = chart.info.yearCanChi.startsWith('Đinh ') || chart.info.yearCanChi.startsWith('Kỷ ');
+    chart.palaces.forEach((p) => {
+      const old = g.chart.palaces[p.id];
+      for (const group of ['mainStars', 'goodStars', 'badStars'] as const) {
+        const now = p[group].map(star);
+        let expected = old[group].map(low);
+
+        // Bản vá v2.1.0: Văn Tinh can Nhâm chuyển từ Dậu (9) sang Dần (2) theo Lộc Tồn + 3.
+        if (isNham && group === 'goodStars' && p.id === 'dau') {
+          assert.ok(expected.includes('văn tinh|hoa'), 'mẫu cũ can Nhâm phải có Văn Tinh ở Dậu');
+          assert.ok(!now.includes('văn tinh|hoa'), 'bản mới can Nhâm không còn Văn Tinh ở Dậu');
+          expected = expected.filter((s) => s !== 'văn tinh|hoa');
+        }
+        if (isNham && group === 'goodStars' && p.id === 'dan') {
+          assert.ok(!expected.includes('văn tinh|hoa'), 'mẫu cũ can Nhâm chưa có Văn Tinh ở Dần');
+          assert.ok(now.includes('văn tinh|hoa'), 'bản mới can Nhâm phải có Văn Tinh ở Dần');
+          expected = [...expected, 'văn tinh|hoa'];
+          movedVanTinh++;
+        }
+
+        // Bản vá v2.1.0: Đà La chỉ Đắc tại Tứ Mộ; tuổi Đinh/Kỷ tại Tỵ (5) là Hãm (H).
+        if (isDinhOrKy && group === 'badStars' && p.id === 'ty') {
+          assert.ok(expected.includes('đà la (đ)|kim'), 'mẫu cũ Đinh/Kỷ gán nhầm Đà La (Đ) tại Tỵ');
+          assert.ok(now.includes('đà la (h)|kim'), 'bản mới Đinh/Kỷ sửa thành Đà La (H) tại Tỵ');
+          expected = expected.map((s) => (s === 'đà la (đ)|kim' ? 'đà la (h)|kim' : s));
+          fixedDaLa++;
+        }
+
+        assert.deepEqual(now, expected, `${p.id}.${group}`);
+      }
+    });
+  });
+  assert.equal(movedVanTinh, 16);
+  assert.equal(fixedDaLa, 40);
 });
 
 test('tên cung, Thân, Tuần, Triệt và Đại Vận không đổi', () => {

@@ -42,6 +42,20 @@ interface OldAnalyses {
   v2?: Record<string, SavedReading>;
 }
 
+/** Giữ lại câu hỏi cũ để tương thích ngược khi đọc bài luận v1 từ analyses.deep. */
+export const LEGACY_DEEP_QUESTIONS: Record<string, string[]> = {
+  'wealth-redefinition': [
+    "Cửa tiền lớn nhất của tôi mở bằng cách nào — bằng sức, bằng đòn bẩy, hay bằng thời điểm?",
+    "Trong 5 năm tới, tôi nên đặt cược vào thứ gì — một lần, mạnh, không do dự?",
+    "Thứ gì trong mindset của tôi đang âm thầm giới hạn trần tiền của tôi mà tôi không nhận ra?",
+    "Nếu chỉ dừng một thói quen hoặc kiểu quyết định, tôi nên dừng điều gì để giữ tiền tốt hơn?",
+    "Tôi cần trở thành phiên bản nào của bản thân — về tư duy, về vị trí xã hội — để tiền tự tìm đến thay vì tôi phải đuổi theo?",
+    "Đâu là một nước đi duy nhất mà nếu tôi thực hiện trong 12 tháng tới, nó tạo ra cách biệt không thể thu hẹp với người cùng trang lứa?",
+    "Mệnh tôi thuận với việc tạo ra tài sản sinh tiền thụ động không — và nếu có, hình thức nào phù hợp nhất với cấu trúc mệnh của tôi?",
+    "Giai đoạn nào trong đời tôi là 'cửa sổ vàng' — mà nếu tôi không hành động trong đó thì phải chờ thêm 10–12 năm nữa?",
+  ],
+};
+
 /** Đọc bài luận của phiên bản trước (analyses.holistic/palaces/self/deep) sang khóa mới, đánh dấu là bản cũ. */
 export function readReadings(analyses: OldAnalyses | undefined, viewYear: number, createdAt: string): Record<string, SavedReading> {
   const result: Record<string, SavedReading> = {};
@@ -54,6 +68,13 @@ export function readReadings(analyses: OldAnalyses | undefined, viewYear: number
   for (const [id, text] of Object.entries(analyses.self ?? {})) add('self', id.replace(/^tieu-van-\d{4}$/, 'tieu-van'), text);
   for (const topic of DEEP_TOPICS) {
     topic.questions.forEach((q, i) => add('deep', `${topic.id}.${i}`, analyses.deep?.[`${topic.id}-${q}`]));
+    const legacy = LEGACY_DEEP_QUESTIONS[topic.id];
+    if (legacy) {
+      legacy.forEach((q, i) => {
+        const key = readingKey({ kind: 'deep', topic: `${topic.id}.${i}` }, viewYear);
+        if (!result[key]) add('deep', `${topic.id}.${i}`, analyses.deep?.[`${topic.id}-${q}`]);
+      });
+    }
   }
   return { ...result, ...analyses.v2 };
 }

@@ -1,15 +1,33 @@
 import { generateLaSo } from 'tuvi-neo';
 import { getDayCanChi, getLunarDate, getYearCanChi } from '@dqcai/vn-lunar';
 import { annualStars } from './annualStars';
+import { toAstronomicalLunarUtc7 } from './astronomicalLunar';
 import { BRANCHES, hourCanChi, lunarMonthCanChi, normalizeCanChi, palaceStem, parseCanChi } from './canChi';
 import { MAX_YEAR, MIN_YEAR, PALACE_IDS, hourOf } from './constants';
+import { ChartError } from './errors';
+import { MAX_LUNAR_YEAR, MIN_LUNAR_YEAR } from './lunar';
 import { cucMenhRelation, elementInText, napAm } from './napAm';
+import { DEFAULT_RULE_OPTIONS, type ChartRuleOptions } from './rules';
 import type { BirthInput, Chart, Element, Palace, Star, StarStatus } from './types';
 
-/** Lỗi có thông điệp hiển thị được cho người dùng. Không bao giờ thay bằng lá số khác. */
-export class ChartError extends Error {}
+export { ChartError } from './errors';
 
 const ELEMENT_BY_NUMBER: Record<number, Element> = { 1: 'kim', 2: 'thuy', 3: 'moc', 4: 'hoa', 5: 'tho' };
+const DA_LA_DAC_BRANCHES = [1, 4, 7, 10];
+const MENH_CHU_BY_BRANCH_KHUC = [
+  'Tham Lang',
+  'Cự Môn',
+  'Lộc Tồn',
+  'Văn Khúc',
+  'Liêm Trinh',
+  'Vũ Khúc',
+  'Phá Quân',
+  'Vũ Khúc',
+  'Liêm Trinh',
+  'Văn Khúc',
+  'Lộc Tồn',
+  'Cự Môn',
+] as const;
 
 const titleCase = (text: string) =>
   text
@@ -59,30 +77,78 @@ function daiVanStarts(cucNumber: number, yearStem: number, male: boolean, menhBr
   return starts;
 }
 
-function placeAnnualStars(palaces: Palace[], viewYearCanChi: string): Palace[] {
+function fixDaLaBrightness(star: Star, branch: number): Star {
+  if (star.name !== 'Đà La') return star;
+  return { ...star, status: DA_LA_DAC_BRANCHES.includes(branch) ? 'Đ' : 'H' };
+}
+
+function relocateGoodStar(palaces: Palace[], starName: string, fromBranch: number, toBranch: number, fallback?: Star): void {
+  const idx = palaces[fromBranch].goodStars.findIndex((s) => s.name === starName);
+  if (idx !== -1) {
+    const [star] = palaces[fromBranch].goodStars.splice(idx, 1);
+    if (!palaces[toBranch].goodStars.some((s) => s.name === starName)) {
+      palaces[toBranch].goodStars.push(star);
+    }
+    return;
+  }
+  if (fallback && !palaces[toBranch].goodStars.some((s) => s.name === starName)) {
+    palaces[toBranch].goodStars.push(fallback);
+  }
+}
+
+function placeAnnualStars(
+  palaces: Palace[],
+  viewYearCanChi: string,
+  khoiVietCanh?: 'suu_mui' | 'ngo_dan',
+): Palace[] {
   const { stem, branch } = parseCanChi(viewYearCanChi);
-  const placed = annualStars(stem, branch);
+  const placed = annualStars(stem, branch, khoiVietCanh ? { khoiVietCanh } : undefined);
   return palaces.map((p) => ({ ...p, annualStars: placed.filter((s) => s.branch === p.branch).map((s) => s.star) }));
 }
 
-export function generateChart(input: BirthInput): Chart {
+export function generateChartWithRules(input: BirthInput, options: ChartRuleOptions = {}): Chart {
   const { year, month, day } = parseDate(input.dob);
   const hour = hourOf(input.hour);
   if (!hour) throw new ChartError('Vui lòng chọn giờ sinh.');
   if (input.gender !== 'Nam giới' && input.gender !== 'Nữ giới') throw new ChartError('Vui lòng chọn giới tính.');
   assertViewYear(input.viewYear);
 
+  const resolved = { ...DEFAULT_RULE_OPTIONS, ...options };
+  let effYear = year;
+  let effMonth = month;
+  let effDay = day;
+  if (resolved.lateZi === 'next_day' && options.birthHour24 === 23 && input.hour === 'ty') {
+    const next = new Date(Date.UTC(year, month - 1, day + 1));
+    effYear = next.getUTCFullYear();
+    effMonth = next.getUTCMonth() + 1;
+    effDay = next.getUTCDate();
+    if (effYear < MIN_LUNAR_YEAR || effYear > MAX_LUNAR_YEAR) {
+      throw new ChartError(`Năm cần nằm trong khoảng ${MIN_LUNAR_YEAR} – ${MAX_LUNAR_YEAR}.`);
+    }
+  }
+
+  const lunar =
+    resolved.calendarSource === 'astronomical_utc7'
+      ? toAstronomicalLunarUtc7({ day: effDay, month: effMonth, year: effYear })
+      : getLunarDate(effDay, effMonth, effYear);
+  const splitLeap = resolved.leapMonthPolicy === 'split_15' && lunar.leap && lunar.day > 15;
+  const effectiveMonth = splitLeap ? (lunar.month % 12) + 1 : lunar.month;
+  const useLunarInput = splitLeap || resolved.calendarSource === 'astronomical_utc7';
+
   const male = input.gender === 'Nam giới';
   const name = input.name.trim() || 'Chưa đặt tên';
+  // hour.hour cho giờ Tý là 0 nên tuvi-neo không tự cộng thêm ngày khi lateZi = 'next_day'.
   const laso = generateLaSo({
     name,
     gender: male ? 'male' : 'female',
-    birth: { isLunar: false, year, month, day, hour: hour.hour, minute: 0 },
+    birth: useLunarInput
+      ? { isLunar: true, year: lunar.year, month: effectiveMonth, day: lunar.day, hour: hour.hour, minute: 0 }
+      : { isLunar: false, year: effYear, month: effMonth, day: effDay, hour: hour.hour, minute: 0 },
   });
   const { Info: raw, Cac_cung: rawPalaces } = laso;
 
   const yearCanChi = normalizeCanChi(raw.Nam);
-  const { stem: yearStem } = parseCanChi(yearCanChi);
+  const { stem: yearStem, branch: yearBranch } = parseCanChi(yearCanChi);
   const menhBranch = rawPalaces.findIndex((p) => p.Name === 'Mệnh');
   const starts = daiVanStarts(raw.CucNH, yearStem, male, menhBranch);
   // Thư viện tính sẵn Tiểu Hạn nhưng không đưa vào phần JSON (trường TieuHan ở đó chỉ là địa chi của cung).
@@ -95,8 +161,8 @@ export function generateChart(input: BirthInput): Chart {
     name: p.Name === 'Di' ? 'Thiên Di' : titleCase(p.Name),
     daiVanStart: starts[branch],
     mainStars: p.ChinhTinh.map(toStar),
-    goodStars: p.Saotot.map(toStar),
-    badStars: p.Saoxau.map(toStar),
+    goodStars: p.Saotot.map((s) => fixDaLaBrightness(toStar(s), branch)),
+    badStars: p.Saoxau.map((s) => fixDaLaBrightness(toStar(s), branch)),
     annualStars: [],
     tieuHan: BRANCHES[tieuHan[branch]],
     trangSinh: titleCase(p.TrangSinh),
@@ -105,21 +171,33 @@ export function generateChart(input: BirthInput): Chart {
     isTriet: p.Triet === 1,
   }));
 
-  const lunar = getLunarDate(day, month, year);
+  // Bugfix v2.1.0: tuvi-neo đặt Lưu Niên Văn Tinh can Nhâm tại Dậu (9) thay vì Dần (2) theo Lộc Tồn + 3.
+  if (yearStem === 8) {
+    relocateGoodStar(palaces, 'Văn Tinh', 9, 2, { name: 'Văn Tinh', element: 'hoa', status: null });
+  }
+
+  // Tùy chọn trường phái Khôi/Việt can Canh: mặc định bản mệnh giữ Ngọ/Dần, chỉ đổi khi chọn 'suu_mui'.
+  if (resolved.khoiVietCanh === 'suu_mui' && yearStem === 6) {
+    relocateGoodStar(palaces, 'Thiên Khôi', 6, 1);
+    relocateGoodStar(palaces, 'Thiên Việt', 2, 7);
+  }
+
   const dayCanChi = normalizeCanChi(getDayCanChi(lunar.jd));
   const viewYearCanChi = normalizeCanChi(getYearCanChi(input.viewYear));
+  const annualKhoiViet: 'suu_mui' | 'ngo_dan' =
+    resolved.khoiVietCanh === 'ngo_dan' ? 'ngo_dan' : 'suu_mui';
   const menh = napAm(yearCanChi);
   const menhElement = elementInText(menh);
   const cucElement = elementInText(raw.Cuc);
   const yearIsYang = raw.AmDuong.startsWith('Dương');
 
   return {
-    palaces: placeAnnualStars(palaces, viewYearCanChi),
+    palaces: placeAnnualStars(palaces, viewYearCanChi, annualKhoiViet),
     info: {
       name,
       gender: input.gender,
       hour: input.hour,
-      solar: { day, month, year },
+      solar: { day: effDay, month: effMonth, year: effYear },
       lunar: { day: lunar.day, month: lunar.month, year: lunar.year, leap: lunar.leap },
       yearCanChi,
       monthCanChi: lunarMonthCanChi(yearStem, raw.Thang),
@@ -136,22 +214,40 @@ export function generateChart(input: BirthInput): Chart {
       cucNumber: raw.CucNH,
       cucElement,
       cucMenhRelation: cucMenhRelation(cucElement, menhElement),
-      menhChu: titleCase(raw.ChuMenh),
-      thanChu: titleCase(raw.ChuThan),
+      menhChu:
+        resolved.menhChuMode === 'year_branch_khuc'
+          ? MENH_CHU_BY_BRANCH_KHUC[yearBranch]
+          : resolved.menhChuMode === 'menh_branch_khuc'
+            ? MENH_CHU_BY_BRANCH_KHUC[menhBranch]
+            : titleCase(raw.ChuMenh),
+      thanChu:
+        resolved.thanChuMode === 'ty_linh' && yearBranch === 0
+          ? 'Linh Tinh'
+          : titleCase(raw.ChuThan),
     },
   };
 }
 
+export function generateChart(input: BirthInput): Chart {
+  return generateChartWithRules(input);
+}
+
 function assertViewYear(year: number) {
-  if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR + 100) throw new ChartError('Năm xem chưa hợp lệ.');
+  if (!Number.isInteger(year) || year < MIN_YEAR - 1 || year > MAX_YEAR + 120) {
+    throw new ChartError('Năm xem chưa hợp lệ.');
+  }
 }
 
 /** Đổi năm xem: chỉ sao lưu, can chi năm xem và tuổi âm thay đổi. */
-export function withViewYear(chart: Chart, viewYear: number): Chart {
+export function withViewYear(
+  chart: Chart,
+  viewYear: number,
+  options?: { khoiVietCanh?: 'suu_mui' | 'ngo_dan' },
+): Chart {
   assertViewYear(viewYear);
   const viewYearCanChi = normalizeCanChi(getYearCanChi(viewYear));
   return {
-    palaces: placeAnnualStars(chart.palaces, viewYearCanChi),
+    palaces: placeAnnualStars(chart.palaces, viewYearCanChi, options?.khoiVietCanh),
     info: { ...chart.info, viewYear, viewYearCanChi, age: viewYear - chart.info.lunar.year + 1 },
   };
 }

@@ -1,12 +1,11 @@
 import { generateChart } from '../../src/core/chart';
-import { resolveReading, type ReadingKind, type ReadingRequest } from '../../src/core/readings';
-import type { BirthInput, Chart } from '../../src/core/types';
+import type { ReadingKind, ReadingRequest } from '../../src/core/readings';
+import type { BirthInput } from '../../src/core/types';
 import type { Ai } from '../ai/gateway';
 import { readingProblem } from '../ai/quality';
 import { AiError } from '../ai/types';
-import { anonymize } from '../anonymize';
-import type { Documents, Fields, Stored } from '../firestore';
-import { readingPrompt, type AiPrompt } from '../prompts';
+import { buildReading } from '../domain/readingService';
+import type { Documents, Fields, Stored } from '../db';
 import { cacheKey, type ReadingCache } from '../readingCache';
 import { CLIENTS, clientOrder, parseSettings, type ClientId, type Settings } from './clients';
 
@@ -62,11 +61,7 @@ interface Options {
 
 const birthOf = (job: Job): BirthInput => ({ name: '', dob: job.dob, hour: job.hour as BirthInput['hour'], gender: job.gender as BirthInput['gender'], viewYear: job.viewYear });
 
-export function buildReading(birth: BirthInput, request: ReadingRequest): { chart: Chart; title: string; prompt: AiPrompt } | null {
-  const chart = generateChart(birth);
-  const reading = resolveReading(request, chart.info.viewYear, (id) => chart.palaces.find((p) => p.id === id)!.name);
-  return reading && { chart, title: reading.title, prompt: anonymize(readingPrompt(chart, request.kind, reading)) };
-}
+export { buildReading } from '../domain/readingService';
 
 /** Ứng dụng chat hay bọc cả bài trong khối mã. */
 const clean = (text: string) => text.trim().replace(/^```(?:markdown|md)?\n([\s\S]*)\n```$/, '$1').trim();

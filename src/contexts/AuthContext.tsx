@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { User } from 'firebase/auth';
+import type { AuthUser } from '../services/authClient';
 
-const loadFirebase = () => import('../services/firebase');
+const loadAuth = () => import('../services/authClient');
 
 interface AuthValue {
-  user: User | null;
+  user: AuthUser | null;
   /** true cho tới khi biết chắc người dùng đã đăng nhập hay chưa. */
   loading: boolean;
   signIn: () => Promise<void>;
@@ -20,49 +20,48 @@ export function useAuth() {
   return value;
 }
 
-const MESSAGES: Record<string, string> = {
-  'auth/popup-blocked': 'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.',
-  'auth/network-request-failed': 'Không kết nối được dịch vụ đăng nhập. Hãy kiểm tra mạng.',
-  'auth/unauthorized-domain': 'Tên miền này chưa được phép đăng nhập. Quản trị viên cần thêm tên miền trong Firebase.',
-};
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let unsubscribe = () => {};
     let cancelled = false;
-    // Chờ trang vẽ xong rồi mới tải Firebase, để không làm chậm lần tải đầu.
+    // Chờ trang vẽ xong rồi mới tải dịch vụ đăng nhập, để không làm chậm lần tải đầu.
     const timer = setTimeout(async () => {
       try {
-        const { auth, onAuthStateChanged } = await loadFirebase();
+        const auth = await loadAuth();
         if (cancelled) return;
-        unsubscribe = onAuthStateChanged(auth, (next) => { setUser(next); setLoading(false); }, () => setLoading(false));
+        const stop = await auth.subscribeAuth((next) => {
+          if (!cancelled) { setUser(next); setLoading(false); }
+        });
+        if (cancelled) { stop(); return; }
+        unsubscribe = stop;
       } catch {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }, 0);
     return () => { cancelled = true; clearTimeout(timer); unsubscribe(); };
   }, []);
 
   const signIn = useCallback(async () => {
-    const { auth, GoogleAuthProvider, signInWithPopup } = await loadFirebase();
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (error) {
-      const code = (error as { code?: string }).code ?? '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      throw new Error(MESSAGES[code] ?? 'Đăng nhập chưa thành công. Vui lòng thử lại.');
-    }
+    const auth = await loadAuth();
+    await auth.signIn();
   }, []);
 
   const signOut = useCallback(async () => {
-    const firebase = await loadFirebase();
-    await firebase.signOut(firebase.auth);
+    const auth = await loadAuth();
+    await auth.signOut();
   }, []);
 
-  const token = useCallback(async () => (user ? user.getIdToken().catch(() => null) : null), [user]);
+  const token = useCallback(async () => {
+    if (!user) return null;
+    try {
+      return await (await loadAuth()).getAuthToken();
+    } catch {
+      return null;
+    }
+  }, [user]);
 
   const value = useMemo(() => ({ user, loading, signIn, signOut, token }), [user, loading, signIn, signOut, token]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

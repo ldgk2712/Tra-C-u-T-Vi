@@ -5,7 +5,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import type { Ai, AiEvent } from '../../server/ai/gateway';
 import { AiError } from '../../server/ai/types';
 import { createApp } from '../../server/app';
-import { memoryDocuments } from '../../server/firestore';
+import { memoryDocuments } from '../../server/db';
 import { clientOrder, parseSettings } from '../../server/queue/clients';
 import { mcpPath } from '../../server/queue/mcp';
 import { ReadingQueue, type Job } from '../../server/queue/queue';

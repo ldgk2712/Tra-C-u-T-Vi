@@ -6,7 +6,52 @@ const PATTERN = /\[\[([^\]|]+)\|([^\]|]+)\]\]/g;
 
 export interface Citation { star: string; palace: string; branch: number | null }
 
-const fold = (text: string) => text.trim().toLowerCase().normalize('NFC').replace(/^(cung|sao) /, '').replace(/hỉ/g, 'hỷ').replace(/\s*\([^)]*\)$/, '').replace(/^lưu (?!hà)/, 'l.');
+const stripMarkdown = (text: string) => text.replace(/[*_`]+/g, '');
+
+const fold = (text: string) =>
+  stripMarkdown(text)
+    .trim()
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .replace(/^(?:cung|sao)\s+/, '')
+    .replace(/hỉ/g, 'hỷ')
+    .replace(/\s*\([^)]*\)$/, '')
+    .replace(/^lưu\s+(?!hà\b)/, 'l.')
+    .replace(/^l\.\s*/, 'l.');
+
+const PALACE_ALIAS_TO_CANONICAL: Record<string, string> = {
+  'mệnh': 'mệnh',
+  'phụ': 'phụ mẫu',
+  'phụ mẫu': 'phụ mẫu',
+  'phúc': 'phúc đức',
+  'phúc đức': 'phúc đức',
+  'điền': 'điền trạch',
+  'điền trạch': 'điền trạch',
+  'quan': 'quan lộc',
+  'sự nghiệp': 'quan lộc',
+  'quan lộc': 'quan lộc',
+  'nô': 'nô bộc',
+  'bộc': 'nô bộc',
+  'nô bộc': 'nô bộc',
+  'di': 'thiên di',
+  'thiên di': 'thiên di',
+  'tật': 'tật ách',
+  'tật ách': 'tật ách',
+  'tài': 'tài bạch',
+  'tài bạch': 'tài bạch',
+  'tử': 'tử tức',
+  'tử tức': 'tử tức',
+  'phối': 'phu thê',
+  'phu thê': 'phu thê',
+  'huynh': 'huynh đệ',
+  'huynh đệ': 'huynh đệ',
+};
+
+const canonicalPalace = (name: string): string => {
+  const folded = fold(name);
+  return PALACE_ALIAS_TO_CANONICAL[folded] ?? folded;
+};
 
 function hasStar(palace: Palace, star: string): boolean {
   const names = [...natalStars(palace), ...palace.annualStars].map((s) => fold(s.name));
@@ -20,8 +65,11 @@ function hasStar(palace: Palace, star: string): boolean {
 
 /** `branch` là cung khớp trong lá số, hoặc null nếu sao đó không đóng ở cung đó. */
 export function checkCitation(chart: Chart, star: string, palaceName: string): Citation {
-  const palace = chart.palaces.find((p) => fold(p.name) === fold(palaceName));
-  return { star: star.trim(), palace: palaceName.trim(), branch: palace && hasStar(palace, star) ? palace.branch : null };
+  const cleanStar = stripMarkdown(star).trim();
+  const cleanPalace = stripMarkdown(palaceName).trim();
+  const targetPalace = canonicalPalace(cleanPalace);
+  const palace = chart.palaces.find((p) => canonicalPalace(p.name) === targetPalace);
+  return { star: cleanStar, palace: cleanPalace, branch: palace && hasStar(palace, cleanStar) ? palace.branch : null };
 }
 
 export function citationsIn(chart: Chart, text: string): Citation[] {

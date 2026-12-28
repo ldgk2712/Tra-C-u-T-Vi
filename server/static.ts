@@ -4,15 +4,16 @@ import path from 'node:path';
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://apis.google.com",
+  "script-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
+  "img-src 'self' data: blob: https://img.clerk.com https://*.googleusercontent.com",
   "font-src 'self' data:",
-  "connect-src 'self' data: https://*.googleapis.com",
-  "frame-src https://*.firebaseapp.com https://accounts.google.com",
+  "connect-src 'self' data: https://*.clerk.accounts.dev https://*.clerk.com https://clerk-telemetry.com",
+  "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com https://accounts.google.com",
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self' https://*.clerk.accounts.dev https://*.clerk.com https://accounts.google.com",
   // Google AI Studio hiển thị ứng dụng trong khung.
   "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
 ].join('; ');

@@ -52,8 +52,13 @@ async function stream(path: string, body: object, token: Token, onText: (full: s
   return { text: full, model };
 }
 
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** Họ tên đầy đủ của hồ sơ không rời trình duyệt. Tên một chữ thì bỏ qua vì dễ trùng tên sao, cung. */
-const hideName = (text: string, name: string) => (/\S\s+\S/.test(name.trim()) ? text.replaceAll(name.trim(), '[tên]') : text);
+const hideName = (text: string, name: string) => {
+  const trimmed = name.trim();
+  return /\S\s+\S/.test(trimmed) ? text.replace(new RegExp(escapeRegex(trimmed), 'giu'), '[tên]') : text;
+};
 
 const birthOf = ({ dob, hour, gender }: BirthInput) => ({ dob, hour, gender });
 

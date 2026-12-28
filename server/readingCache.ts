@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Documents } from './firestore';
+import type { Documents } from './db';
 import type { AiPrompt } from './prompts';
 
 export interface CachedReading { text: string; model: string }
@@ -29,8 +29,8 @@ export function memoryCache(size = 200): ReadingCache {
 const DAY = 86_400_000;
 const TTL_DAYS = 180;
 
-/** Kho dùng chung trong Firestore, chỉ máy chủ đọc và ghi (rules chặn mọi trình duyệt). */
-export function firestoreCache(docs: Documents, now: () => number = Date.now): ReadingCache {
+/** Kho dùng chung lưu trong cơ sở dữ liệu máy chủ (Turso / SQLite), chỉ máy chủ đọc và ghi. */
+export function documentCache(docs: Documents, now: () => number = Date.now): ReadingCache {
   return {
     async get(key) {
       const data = (await docs.get(key))?.data;
@@ -42,6 +42,9 @@ export function firestoreCache(docs: Documents, now: () => number = Date.now): R
     },
   };
 }
+
+/** @deprecated Dùng `documentCache`. */
+export const firestoreCache = documentCache;
 
 /** Bộ nhớ trước, kho chung sau. Kho chung hỏng thì chỉ mất lợi ích cache, không làm hỏng việc luận giải. */
 export function layeredCache(near: ReadingCache, far: ReadingCache, log: (message: string) => void = console.warn): ReadingCache {

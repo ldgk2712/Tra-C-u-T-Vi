@@ -13,7 +13,15 @@ const json = (file: string, value: unknown) => writeFile(file, JSON.stringify(va
 await rm(OUT, { recursive: true, force: true });
 await mkdir(FUNCTION, { recursive: true });
 await cp('dist', `${OUT}/static`, { recursive: true });
-await build({ entryPoints: ['server/vercel.ts'], bundle: true, platform: 'node', target: 'node22', format: 'cjs', outfile: `${FUNCTION}/index.js` });
+await build({
+  entryPoints: ['server/vercel.ts'],
+  bundle: true,
+  platform: 'node',
+  target: 'node22',
+  format: 'cjs',
+  external: ['node:sqlite'],
+  outfile: `${FUNCTION}/index.js`,
+});
 await json(`${FUNCTION}/package.json`, { type: 'commonjs' });
 await json(`${FUNCTION}/.vc-config.json`, {
   runtime: 'nodejs22.x',

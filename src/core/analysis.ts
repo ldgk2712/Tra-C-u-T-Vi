@@ -14,6 +14,22 @@ export const relationsOf = (branch: number): Relations => ({
   xungChieu: (branch + 6) % 12,
 });
 
+/** Nhị hợp địa chi: Tý↔Sửu, Dần↔Hợi, Mão↔Tuất, Thìn↔Dậu, Tỵ↔Thân, Ngọ↔Mùi. */
+export const nhiHopOf = (branch: number): number => (13 - (((branch % 12) + 12) % 12)) % 12;
+
+/** Hai cung giáp kề (trước, sau) trên địa bàn 12 chi. */
+export const giapCungOf = (branch: number): [number, number] => [
+  (((branch + 11) % 12) + 12) % 12,
+  (((branch + 1) % 12) + 12) % 12,
+];
+
+export interface FullRelations extends Relations { nhiHop: number; giapCung: [number, number] }
+export const fullRelationsOf = (branch: number): FullRelations => ({
+  ...relationsOf(branch),
+  nhiHop: nhiHopOf(branch),
+  giapCung: giapCungOf(branch),
+});
+
 /** Cung đang xét cùng hai cung tam hợp và cung xung chiếu. */
 export function tamPhuongTuChinh(chart: Chart, branch: number): Palace[] {
   const { tamHop, xungChieu } = relationsOf(branch);
