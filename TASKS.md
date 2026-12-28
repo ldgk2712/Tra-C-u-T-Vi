@@ -6,11 +6,11 @@
 
 | Mục | Giá trị |
 |---|---|
-| **Tổng tiến độ** | **20 / 21 nhiệm vụ hoàn thành (95%)** |
-| Trạng thái | DONE 20 · REVIEW 0 · IN PROGRESS 1 · TODO 0 · BLOCKED 0 |
-| **Đang thực hiện** | T21 — Commit, Push GitHub & Deploy Production trên Vercel (`astrotuvi-test`) |
-| **Tiếp theo** | Xác minh endpoint live, runtime logs & bật Google sign-in trong Clerk Dashboard |
-| Cập nhật gần nhất | 2026-12-28 16:00 (UTC+7) |
+| **Tổng tiến độ** | **21 / 21 nhiệm vụ hoàn thành (100%)** |
+| Trạng thái | DONE 21 · REVIEW 0 · IN PROGRESS 0 · TODO 0 · BLOCKED 0 |
+| **Đang thực hiện** | — (đã hoàn tất và deploy production toàn bộ 21 nhiệm vụ) |
+| **Tiếp theo** | Theo dõi vận hành production tại `https://astrotuvi-test.vercel.app` (tùy chọn thêm log drain/giám sát lỗi và OAuth custom credentials khi chuyển domain riêng) |
+| Cập nhật gần nhất | 2026-12-28 16:10 (UTC+7) |
 
 ## Phân công file (tránh sửa chồng)
 
@@ -163,9 +163,9 @@ Không agent nào được sửa `src/components/**`, `src/pages/**`, `src/conte
 
 ### T21 — Commit, Push GitHub & Deploy Production trên Vercel (`astrotuvi-test`)
 - **Agent:** Orchestrator
-- **Trạng thái:** IN PROGRESS
+- **Trạng thái:** DONE
 - **Điều kiện nghiệm thu:** Pre-deploy polish (`authClient.ts`, `static.ts`), `typecheck` + `npm test` + `build:vercel` pass; commit & push sạch lên `origin/claude/project-thread-304406` (0 file UI/UX, 0 fixture, 0 secrets); Vercel deployment `READY` ở môi trường `production` (`https://astrotuvi-test.vercel.app`); các endpoint `/`, `/api/health`, `/api/v1/rules`, `/api/auth/config`, `/api/profiles` (401), `POST /api/v1/chart` đạt yêu cầu; runtime error scan sạch.
-- **Kết quả kiểm thử:** Đang thực hiện.
+- **Kết quả kiểm thử:** `typecheck` exit 0, `npm test` **94/94 pass** (4,3s), `build:vercel` exit 0. Commit `b6c1344` (`66 files`, 0 UI/UX, 0 fixture, 0 secret) đã push lên `origin/claude/project-thread-304406`. Deploy production `dpl_5EuJhZJ99fRsLzaEP7jJCqHzqTsq` **`READY`** sau **31,0s** tại `https://astrotuvi-test.vercel.app` (region `sin1`). Smoke test live: `GET /` 200 (CSP mới), `GET /api/health` 200 (`{"status":"ok","ai":true}`), `GET /api/v1/rules` 200 (`vn-thai-thu-lang-2.2.0`, 15 rules), `GET /api/auth/config` 200 (`provider: "clerk"`), `GET /api/profiles` 401, `POST /api/v1/chart` 200 (`palaces: 12`, `rulesetVersion: "vn-thai-thu-lang-2.2.0"`). Runtime logs (error/fatal, 15m): **0 lỗi**. Google sign-in trên Clerk (`astrotuvi`, development instance `ins_3O5xceSeICkFtleSSzM6oIVj3Aw`): đã **BẬT** sẵn với shared credentials miễn phí (`Use custom credentials` OFF).
 
 ---
 
@@ -185,3 +185,4 @@ Không agent nào được sửa `src/components/**`, `src/pages/**`, `src/conte
 - 2026-12-28 09:22 — Hoàn tất **16/16 nhiệm vụ (100%)**: `test:e2e` **18/18** pass (Chrome hệ thống), `typecheck` 0 lỗi, `npm test` **90/90** pass, `npm run test:diff` **3/3** pass (`73.414` ngày Meeus Ch. 49 + `10.000` Nam Phái + `10.000` `iztro` song song 12 workers, `unexplained=0`), MCP Inspector CLI 4/4 exit 0, `build` & `build:vercel` exit 0 (`dist-server/server.js` 374,9 kB), bundle sạch, 0 file UI/UX hay fixture bị sửa.
 - 2026-12-28 15:36 — Mở Phase 3 (`T17`–`T20`): Chuyển đổi hoàn toàn từ Firebase sang Vercel Marketplace Free stack (**Turso libSQL Free `$0/mo` + Clerk Auth Free `$0/mo`**), gỡ sạch `firebase` và chạy `test:rules`/`test:account` cục bộ trên SQLite.
 - 2026-12-28 15:54 — Hoàn tất **20/20 nhiệm vụ (100%)**: Đã provision **Turso `astrotuvi` Starter Free (`$0/mo`, Tokyo `hnd1`)** và **Clerk `astrotuvi` Hobby Free (`$0/mo`)** trên `school-6546/astrotuvi-test`; gỡ sạch Firebase; pass **100%** `typecheck`, `npm test` (**94/94**), `test:rules` (**4/4**), `test:account` (**2/2** SQLite cục bộ), `test:e2e` (**18/18**), `build` & `build:vercel`.
+- 2026-12-28 16:10 — **T21 DONE (21/21 — 100%)**: Commit `b6c1344` đã push lên `origin/claude/project-thread-304406` và deploy production `dpl_5EuJhZJ99fRsLzaEP7jJCqHzqTsq` (`READY`, 31,0s) tại `https://astrotuvi-test.vercel.app`. Toàn bộ smoke test live pass, runtime logs sạch (0 lỗi), Google SSO trên Clerk đã bật với shared credentials miễn phí (`$0`).
